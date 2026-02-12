@@ -1,2 +1,3 @@
-﻿---
-[Hexagon](https://github.com/noahsabaj/hexagon) -- Roleplay framework for s&box | [Report Issue](https://github.com/noahsabaj/hexagon/issues) | API reference is auto-generated from source code
+﻿<p align="center">
+<a href="https://github.com/noahsabaj/hexagon">Hexagon</a> | <a href="https://github.com/noahsabaj/hexagon/issues">Report Issue</a> | API docs auto-generated from source
+</p>
