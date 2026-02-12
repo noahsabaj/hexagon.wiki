@@ -1,4 +1,4 @@
-﻿# Hexagon.Currency
+# Hexagon.Currency
 
 ### CurrencyManager (static)
 

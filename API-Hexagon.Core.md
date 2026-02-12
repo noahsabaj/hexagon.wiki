@@ -1,4 +1,4 @@
-﻿# Hexagon.Core
+# Hexagon.Core
 
 ### HexEvents (static)
 
@@ -15,20 +15,6 @@ static T Reduce<TListener, T>( T initial, Func<TListener, T, T> reducer )
 | `Fire` | Fires an event to all Components in the scene that implement interface T. |
 | `CanAll` | Fires a Can-style permission hook. All listeners must return true for the action to proceed. If any listener returns false, the action is blocked. |
 | `Reduce` | Fires a hook that collects a value, passing it through each listener in sequence. Each listener can modify the value before passing it to the next. |
-
-### HexagonFramework (sealed) : Component
-
-The core bootstrap component for the Hexagon roleplay framework. Attach this to a persistent GameObject in your scene to initialize all systems.
-
-```csharp
-static HexagonFramework Instance { get; set; }
-static bool IsInitialized { get; set; }
-```
-
-| Member | Description |
-|--------|-------------|
-| `Instance` |  |
-| `IsInitialized` | Whether the framework has finished initialization. |
 
 ### IHexPlugin (interface)
 
@@ -83,5 +69,19 @@ int Priority { get; set; }
 TypeDescription Type { get; set; }
 IHexPlugin Instance { get; set; }
 ```
+
+### HexagonFramework (sealed) : Component
+
+The core bootstrap component for the Hexagon roleplay framework. Attach this to a persistent GameObject in your scene to initialize all systems.
+
+```csharp
+static HexagonFramework Instance { get; set; }
+static bool IsInitialized { get; set; }
+```
+
+| Member | Description |
+|--------|-------------|
+| `Instance` |  |
+| `IsInitialized` | Whether the framework has finished initialization. |
 
 ---

@@ -1,4 +1,4 @@
-﻿# Logging
+# Logging
 
 Hexagon includes a server-side logging system for tracking player actions and system events. Logs are date-partitioned into separate database collections for efficient storage and querying.
 

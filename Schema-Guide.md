@@ -1,4 +1,4 @@
-﻿# Introduction
+# Introduction
 
 **Hexagon** is a roleplay framework library for s&box (Source 2, C#). It is the successor to NutScript and Helix from Garry's Mod, rebuilt from the ground up for s&box's Scene/Component architecture.
 

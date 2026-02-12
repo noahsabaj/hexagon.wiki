@@ -1,4 +1,4 @@
-﻿# Chat
+# Chat
 
 Chat in Hexagon is routed through **chat classes**. Each class defines a communication channel with its own prefix, range, formatting, and color.
 

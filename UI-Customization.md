@@ -1,4 +1,4 @@
-﻿# UI Customization
+# UI Customization
 
 Hexagon ships with a full set of default Razor UI panels. All panels are overridable by schema developers.
 

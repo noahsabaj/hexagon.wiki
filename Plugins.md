@@ -1,4 +1,4 @@
-﻿# Plugins
+# Plugins
 
 Plugins are the primary extension point for Hexagon. Your schema itself is a plugin.
 

@@ -1,4 +1,4 @@
-﻿# Hexagon.UI
+# Hexagon.UI
 
 ### IHexPanel (interface)
 

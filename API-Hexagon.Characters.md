@@ -1,4 +1,4 @@
-﻿# Hexagon.Characters
+# Hexagon.Characters
 
 ### CharVarAttribute : Attribute
 

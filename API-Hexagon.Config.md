@@ -1,4 +1,4 @@
-﻿# Hexagon.Config
+# Hexagon.Config
 
 ### HexConfig (static)
 

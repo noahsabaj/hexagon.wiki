@@ -1,4 +1,4 @@
-﻿# Configuration
+# Configuration
 
 The `HexConfig` system provides persistent, admin-controlled server settings.
 

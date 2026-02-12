@@ -1,4 +1,4 @@
-﻿# Hexagon.Chat
+# Hexagon.Chat
 
 ### IChatClass (interface)
 

@@ -1,4 +1,4 @@
-﻿# Hexagon.Storage
+# Hexagon.Storage
 
 ### StorageComponent (sealed) : Component, Component.IPressable
 

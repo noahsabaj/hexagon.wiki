@@ -1,4 +1,4 @@
-﻿# World Interaction
+# World Interaction
 
 All world-interactive objects implement `IPressable`, the s&box interface for raycast-based interaction. The player's `PlayerController` automatically detects `IPressable` components via raycast and calls `Press()` when the player interacts.
 

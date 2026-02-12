@@ -1,4 +1,4 @@
-﻿# Permissions
+# Permissions
 
 Hexagon uses a **flag-based** permission system. Each character has a `Flags` string where each character represents a permission.
 

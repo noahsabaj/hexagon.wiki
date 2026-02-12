@@ -1,4 +1,4 @@
-﻿# Factions & Classes
+# Factions & Classes
 
 Factions organize characters into groups. Classes are sub-roles within a faction.
 

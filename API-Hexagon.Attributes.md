@@ -1,4 +1,4 @@
-﻿# Hexagon.Attributes
+# Hexagon.Attributes
 
 ### AttributeDefinition : GameResource
 

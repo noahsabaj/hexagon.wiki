@@ -1,4 +1,4 @@
-﻿# Character Data
+# Character Data
 
 Characters are the core of any RP framework. In Hexagon, a character is not the same as a player -- a single player can own multiple characters.
 

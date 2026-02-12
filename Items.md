@@ -1,4 +1,4 @@
-﻿# Items
+# Items
 
 The item system has two distinct layers:
 

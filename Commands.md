@@ -1,4 +1,4 @@
-﻿# Commands
+# Commands
 
 Commands are text-based actions triggered from the chat input (e.g., `/setmoney Player1 500`).
 

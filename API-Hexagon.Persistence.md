@@ -1,4 +1,4 @@
-﻿# Hexagon.Persistence
+# Hexagon.Persistence
 
 ### DatabaseManager (static)
 

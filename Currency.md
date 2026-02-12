@@ -1,4 +1,4 @@
-﻿# Currency
+# Currency
 
 The currency system wraps the character's `Money` CharVar with convenience methods and hooks.
 

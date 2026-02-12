@@ -1,4 +1,4 @@
-﻿# Hexagon.Items.Bases
+# Hexagon.Items.Bases
 
 ### WeaponItemDef : ItemDefinition
 

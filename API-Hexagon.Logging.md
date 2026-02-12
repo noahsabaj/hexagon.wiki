@@ -1,4 +1,4 @@
-﻿# Hexagon.Logging
+# Hexagon.Logging
 
 ### LogType (enum)
 

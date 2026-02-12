@@ -1,4 +1,4 @@
-﻿# Hexagon.Permissions
+# Hexagon.Permissions
 
 ### FlagInfo
 

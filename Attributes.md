@@ -1,4 +1,4 @@
-﻿# Attributes
+# Attributes
 
 Attributes are named numerical stats on characters (e.g., hunger, health, strength). They support a **boost system** for temporary buffs and debuffs.
 

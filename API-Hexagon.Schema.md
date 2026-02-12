@@ -1,4 +1,4 @@
-﻿# Hexagon.Schema
+# Hexagon.Schema
 
 ### SkeletonCharacter : HexCharacterData
 

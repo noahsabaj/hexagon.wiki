@@ -1,4 +1,4 @@
-﻿# Complete Example
+# Complete Example
 
 This section walks through the **Skeleton Schema**, the reference implementation that ships with Hexagon. It demonstrates how all the pieces connect.
 

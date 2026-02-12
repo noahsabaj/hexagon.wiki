@@ -1,4 +1,4 @@
-﻿# Hexagon.Doors
+# Hexagon.Doors
 
 ### DoorData
 

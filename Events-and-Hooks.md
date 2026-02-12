@@ -1,4 +1,4 @@
-﻿# Events & Hooks
+# Events & Hooks
 
 Hexagon uses **listener interfaces** for event hooks. Implement these interfaces on a `Component` and add the component to a GameObject in the scene (typically the `HexagonFramework` GameObject). The framework discovers listeners automatically via `Scene.GetAll<T>()`.
 

@@ -1,4 +1,4 @@
-﻿# Inventory
+# Inventory
 
 Hexagon uses a **grid-based inventory** system. Items occupy `Width x Height` cells in a 2D grid.
 

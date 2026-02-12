@@ -1,4 +1,4 @@
-﻿# Hexagon.Vendors
+# Hexagon.Vendors
 
 ### VendorItem
 

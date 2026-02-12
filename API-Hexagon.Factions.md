@@ -1,4 +1,4 @@
-﻿# Hexagon.Factions
+# Hexagon.Factions
 
 ### FactionManager (static)
 

@@ -1,4 +1,4 @@
-﻿# Hexagon.Items
+# Hexagon.Items
 
 ### ItemAction
 
