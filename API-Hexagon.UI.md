@@ -1,0 +1,57 @@
+﻿# Hexagon.UI
+
+### IHexPanel (interface)
+
+Interface for all Hexagon UI panels. Implement on PanelComponents to allow HexUIManager to discover and coordinate them. Schema devs can replace default panels by disabling the built-in ones and adding their own IHexPanel implementations.
+
+```csharp
+string PanelName { get; }
+bool IsOpen { get; }
+void Open()
+void Close()
+```
+
+| Member | Description |
+|--------|-------------|
+| `PanelName` | Unique name for this panel (e.g. "CharacterSelect", "Inventory"). |
+| `IsOpen` | Whether this panel is currently visible. |
+| `Open` | Show the panel. |
+| `Close` | Hide the panel. |
+
+### UIState (enum)
+
+UI state machine states.
+
+### HexUIManager (sealed) : Component, ICharacterLoadedListener, ICharacterUnloadedListener
+
+Central UI coordinator. Manages panel visibility, input dispatch, cursor state, and the UI state machine. Lives on the ScreenPanel GameObject. Schema devs can replace individual panels by disabling the defaults and adding their own IHexPanel implementations. HexUIManager discovers panels via Scene.GetAll&lt;IHexPanel&gt;().
+
+```csharp
+static HexUIManager Instance { get; set; }
+UIState State { get; set; }
+void SetState( UIState newState )
+IHexPanel FindPanel( string name )
+void OpenPanel( string name )
+void ClosePanel( string name )
+void TogglePanel( string name )
+void CloseTopmostPanel()
+void OnCharacterLoaded( HexPlayerComponent player, HexCharacter character )
+void OnCharacterUnloaded( HexPlayerComponent player, HexCharacter character )
+static HexPlayerComponent GetLocalPlayer()
+```
+
+| Member | Description |
+|--------|-------------|
+| `Instance` |  |
+| `State` | Current UI state. |
+| `SetState` | Transition to a new UI state. Hides/shows panels appropriate to that state. |
+| `FindPanel` | Find a panel by name. |
+| `OpenPanel` | Open a panel by name. |
+| `ClosePanel` | Close a panel by name. |
+| `TogglePanel` | Toggle a panel open/closed by name. |
+| `CloseTopmostPanel` | Close the topmost open overlay panel. |
+| `OnCharacterLoaded` |  |
+| `OnCharacterUnloaded` |  |
+| `GetLocalPlayer` | Get the local player's HexPlayerComponent. |
+
+---

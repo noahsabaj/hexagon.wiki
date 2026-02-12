@@ -1,0 +1,141 @@
+﻿# Hexagon.Items
+
+### ItemAction
+
+Defines a context menu action for an item (like Helix's ITEM.functions).
+
+```csharp
+string Name { get; set; }
+string Icon { get; set; }
+Func<HexPlayerComponent, ItemInstance, bool> OnRun { get; set; }
+Func<HexPlayerComponent, ItemInstance, bool> OnCanRun { get; set; }
+```
+
+| Member | Description |
+|--------|-------------|
+| `Name` | Display name of the action. |
+| `Icon` | Icon name (material icon). |
+| `OnRun` | Server-side callback when the action is executed. Return false to keep item, true to consume it. |
+| `OnCanRun` | Permission check - should this action be visible/available? |
+
+### ItemDefinition : GameResource
+
+Base class for item type definitions. Create .item asset files in the s&box editor for simple items, or subclass in C# for items with custom behavior. Schema devs can create items visually (set name, model, size in editor) or extend this class for weapons, bags, outfits, etc.
+
+```csharp
+[Property] string UniqueId { get; set; }
+[Property] string DisplayName { get; set; }
+string Description { get; set; }
+[Property] Model WorldModel { get; set; }
+[Property] int Width { get; set; }
+[Property] int Height { get; set; }
+[Property] string Category { get; set; }
+[Property] int MaxStack { get; set; }
+[Property] bool CanDrop { get; set; }
+[Property] int Order { get; set; }
+virtual Dictionary<string, ItemAction> GetActions()
+virtual bool OnUse( HexPlayerComponent player, ItemInstance item )
+virtual bool OnCanUse( HexPlayerComponent player, ItemInstance item )
+virtual void OnEquip( HexPlayerComponent player, ItemInstance item )
+virtual void OnUnequip( HexPlayerComponent player, ItemInstance item )
+virtual void OnDrop( HexPlayerComponent player, ItemInstance item )
+virtual void OnPickup( HexPlayerComponent player, ItemInstance item )
+virtual void OnTransferred( ItemInstance item, Inventory.HexInventory from, Inventory.HexInventory to )
+virtual void OnInstanced( ItemInstance item )
+virtual void OnRemoved( ItemInstance item )
+```
+
+| Member | Description |
+|--------|-------------|
+| `UniqueId` | Unique identifier for this item type. |
+| `DisplayName` | Display name of the item. |
+| `Description` | Description shown in tooltips. |
+| `WorldModel` | World model for when the item is dropped on the ground. |
+| `Width` | Inventory grid width (in cells). |
+| `Height` | Inventory grid height (in cells). |
+| `Category` | Category for organization (e.g. "Weapons", "Medical", "Misc"). |
+| `MaxStack` | Maximum stack size. 1 = no stacking. |
+| `CanDrop` | Whether this item can be dropped into the world. |
+| `Order` | Sort order within category. |
+| `GetActions` | Get the context menu actions for this item type. Override in subclasses to add Use, Equip, etc. |
+| `OnUse` | Called when a player uses this item. Return true to consume (remove) the item. |
+| `OnCanUse` | Permission check: can this player use this item? |
+| `OnEquip` | Called when this item is equipped by a player. |
+| `OnUnequip` | Called when this item is unequipped. |
+| `OnDrop` | Called when this item is dropped into the world. |
+| `OnPickup` | Called when this item is picked up from the world. |
+| `OnTransferred` | Called when this item is transferred between inventories. |
+| `OnInstanced` | Called when a new instance of this item is created. |
+| `OnRemoved` | Called when an instance of this item is permanently removed. |
+
+### ItemInstance
+
+A runtime instance of an item, backed by the database. Each instance has a unique ID, references an ItemDefinition, and stores per-instance data (condition, ammo, custom data). Item instances live inside inventories at specific grid positions.
+
+```csharp
+string Id { get; set; }
+string DefinitionId { get; set; }
+string InventoryId { get; set; }
+int X { get; set; }
+int Y { get; set; }
+Dictionary<string, object> Data { get; set; }
+string CharacterId { get; set; }
+bool IsDirty { get; set; }
+ItemDefinition Definition
+T GetData<T>( string key, T defaultValue )
+void SetData( string key, object value )
+void RemoveData( string key )
+void MarkDirty()
+void Save()
+```
+
+| Member | Description |
+|--------|-------------|
+| `Id` | Unique database ID for this item instance. |
+| `DefinitionId` | The UniqueId of the ItemDefinition this instance is based on. |
+| `InventoryId` | The inventory this item is currently in. 0 or empty = world/not in inventory. |
+| `X` | Grid X position within the inventory. |
+| `Y` | Grid Y position within the inventory. |
+| `Data` | Per-instance custom data (condition, ammo count, custom properties, etc.). |
+| `CharacterId` | The character ID that owns this item (for ownership tracking). |
+| `IsDirty` | Whether this item instance has unsaved changes. |
+| `Definition` | Get the ItemDefinition for this instance. |
+| `GetData` | Get a per-instance data value. |
+| `SetData` | Set a per-instance data value. Marks the item as dirty. |
+| `RemoveData` | Remove a per-instance data value. |
+| `MarkDirty` | Mark this item as having unsaved changes. |
+| `Save` | Save this item instance to the database. |
+
+### ItemManager (static)
+
+Manages item definitions and active item instances. Definitions auto-register when .item GameResource assets load. Instances are created/loaded from the database.
+
+```csharp
+static IReadOnlyDictionary<string, ItemDefinition> Definitions
+static IReadOnlyDictionary<string, ItemInstance> Instances
+static void Register( ItemDefinition definition )
+static ItemDefinition GetDefinition( string uniqueId )
+static ItemInstance CreateInstance( string definitionId, string characterId, Dictionary<string, object> data )
+static ItemInstance GetInstance( string instanceId )
+static void DestroyInstance( string instanceId )
+static void SaveAll()
+static List<ItemInstance> LoadInstancesForCharacter( string characterId )
+static List<ItemDefinition> GetDefinitionsByCategory( string category )
+static List<string> GetCategories()
+```
+
+| Member | Description |
+|--------|-------------|
+| `Definitions` | All registered item definitions. |
+| `Instances` | All active item instances. |
+| `Register` | Register an item definition. Called automatically by ItemDefinition.PostLoad(). |
+| `GetDefinition` | Get an item definition by its unique ID. |
+| `CreateInstance` | Create a new item instance from a definition and persist it. |
+| `GetInstance` | Get an active item instance by ID. |
+| `DestroyInstance` | Remove an item instance permanently (from memory and database). |
+| `SaveAll` | Save all dirty item instances to the database. |
+| `LoadInstancesForCharacter` | Load all item instances for a specific character from the database. |
+| `GetDefinitionsByCategory` | Get all definitions in a specific category. |
+| `GetCategories` | Get all item categories. |
+
+---
