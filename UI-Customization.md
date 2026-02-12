@@ -45,13 +45,17 @@ public interface IHexPanel
 }
 ```
 
+### Auto-Setup
+
+By default, `HexagonFramework.Initialize()` calls `HexUISetup.EnsureUI()` which creates a `ScreenPanel` root with `HexUIManager` and all 9 default panels. If you place a `HexUIManager` in your scene manually, the auto-creation is skipped.
+
 ### Replacing a Panel
 
 To replace a built-in panel with your own:
 
-1. Disable the default panel component (or do not include it in your scene).
+1. Disable the default panel component on the auto-created UI (or place your own `HexUIManager` and panels manually).
 2. Create your own Razor `PanelComponent` that implements `IHexPanel` with the same `PanelName`.
-3. Add it to a GameObject in your scene.
+3. Add it to a GameObject with a `ScreenPanel` in your scene.
 
 ```csharp
 public class MyCustomHud : PanelComponent, IHexPanel

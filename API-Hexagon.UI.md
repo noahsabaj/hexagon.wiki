@@ -54,4 +54,16 @@ static HexPlayerComponent GetLocalPlayer()
 | `OnCharacterUnloaded` |  |
 | `GetLocalPlayer` | Get the local player's HexPlayerComponent. |
 
+### HexUISetup (static)
+
+Static helper that auto-creates the full Hexagon UI hierarchy if not already present. Creates a ScreenPanel root with HexUIManager and all 9 default panels.
+
+```csharp
+static void EnsureUI( Scene scene )
+```
+
+| Member | Description |
+|--------|-------------|
+| `EnsureUI` | Ensure HexUIManager and all default panels exist in the scene. If a HexUIManager is already present, this is a no-op. |
+
 ---
