@@ -42,3 +42,48 @@ Buy/sell NPCs with item catalogs. Place this component on an NPC model in your s
 When a player presses the vendor, their client opens the `VendorPanel` showing available items.
 
 **Hooks:** `ICanBuyItemListener`, `ICanSellItemListener`, `IItemBoughtListener`, `IItemSoldListener`, `IVendorOpenedListener`.
+
+### Weapon Raise/Lower
+
+Weapons default to **lowered** (cannot fire). Players **hold R** for a configurable duration to toggle between raised and lowered states. This prevents instant combat and encourages roleplay.
+
+#### How It Works
+
+- `WeaponRaiseComponent` is auto-added to every player via `HexPlayerSetup`
+- **Hold R** (configurable `weapon.raiseTime`) to toggle raise/lower
+- When raised, there's a short `weapon.fireDelay` before firing is allowed
+- `[Sync] IsWeaponRaised` replicates to all players for animations
+- When lowered: holdtype set to 0 (passive), `CanFire = false`
+
+#### Weapon Exemptions
+
+On `WeaponItemDef`:
+- `AlwaysRaised = true` — weapon skips raise/lower entirely (toolgun, physgun)
+- `FireWhenLowered = true` — weapon can fire even when lowered (fists)
+
+#### Schema Integration
+
+```csharp
+// In your weapon's fire logic:
+var raise = player.GetComponent<WeaponRaiseComponent>();
+if ( raise != null && !raise.CanFire )
+    return; // Weapon is lowered or raise delay hasn't elapsed
+
+// Programmatic control:
+raise.SetRaised( true );
+raise.ToggleRaised();
+```
+
+#### Hooks
+
+- `ICanRaiseWeaponListener` — return false to prevent raising
+- `IWeaponRaisedListener` — fired when raise state changes
+- `ICanFireWeaponListener` — additional permission check for firing
+
+#### Configuration
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `weapon.raiseTime` | float | 0.5 | Seconds to hold R to toggle |
+| `weapon.alwaysRaised` | bool | false | Disable raise/lower globally |
+| `weapon.fireDelay` | float | 0.5 | Delay after raising before can fire |

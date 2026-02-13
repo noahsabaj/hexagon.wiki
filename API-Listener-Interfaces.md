@@ -64,6 +64,18 @@ interface ICharacterCreatedListener
     void OnCharacterCreated( HexPlayerComponent player, HexCharacter character );
 }
 
+// Permission hook: can a character be recognized? Return false to block (e.g., disguise system).
+interface ICanRecognizeListener
+{
+    bool CanRecognize( HexCharacter observer, HexCharacter target );
+}
+
+// Fired after a character is recognized by another through introduction.
+interface ICharacterRecognizedListener
+{
+    void OnCharacterRecognized( HexPlayerComponent introducer, HexPlayerComponent recognizer );
+}
+
 ```
 
 ### Chat

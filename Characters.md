@@ -78,3 +78,51 @@ float speed = character.GetData<float>( "walkSpeed" );
 HexCharacterData data = character.Data;
 string faction = data.Faction;
 ```
+
+### Recognizable Names
+
+Hexagon includes an anti-metagaming system where characters appear as **"Unknown"** until introduced. Recognition is **one-way** — A recognizing B does NOT mean B recognizes A. Recognition persists across sessions.
+
+#### How It Works
+
+- Characters start unknown to each other
+- Players introduce themselves via `/introduce` command or the Introduce Menu (F3)
+- Factions with `IsGloballyRecognized = true` bypass recognition (e.g., police uniforms)
+
+#### Server-Side API
+
+```csharp
+// Check if observer recognizes target
+bool knows = RecognitionManager.DoesRecognize( observer.Character, target.Character );
+
+// Manually add recognition (e.g., from a plugin)
+RecognitionManager.Recognize( observer.Character, target.Character.Id );
+
+// Introduce to all nearby players
+int count = RecognitionManager.IntroduceToRange( player, 300f );
+
+// Introduce to a specific player
+bool newlyRecognized = RecognitionManager.IntroduceToTarget( player, targetPlayer );
+
+// Get display name as seen by observer
+string name = RecognitionManager.GetDisplayName( observerPlayer, targetPlayer );
+```
+
+#### Client-Side Check
+
+```csharp
+// Check if local player recognizes a target (for UI)
+bool recognized = localPlayer.DoesRecognizeLocal( targetPlayer );
+```
+
+#### Hooks
+
+- `ICanRecognizeListener` — return false to block recognition (e.g., disguise system)
+- `ICharacterRecognizedListener` — fired after a character is recognized
+
+#### Configuration
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `recognition.enabled` | bool | true | Master toggle for recognizable names |
+| `recognition.scoreboard` | bool | true | Hide unrecognized names on scoreboard |

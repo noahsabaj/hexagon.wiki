@@ -38,6 +38,7 @@ string Description { get; set; }
 [Property] int MaxPlayers { get; set; }
 [Property] int Order { get; set; }
 [Property] int StartingMoney { get; set; }
+[Property] bool IsGloballyRecognized { get; set; }
 ```
 
 | Member | Description |
@@ -51,6 +52,7 @@ string Description { get; set; }
 | `MaxPlayers` | Maximum active players in this faction (0 = unlimited). |
 | `Order` | Sort order in character creation UI. Lower = appears first. |
 | `StartingMoney` | Starting money for characters created in this faction. If -1, uses the global currency.startingAmount config. |
+| `IsGloballyRecognized` | If true, members of this faction are always recognized by everyone. Useful for factions with distinctive uniforms (e.g., police, military). |
 
 ### FactionManager (static)
 

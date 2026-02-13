@@ -95,6 +95,8 @@ Base definition for weapon items. Handles equip/unequip lifecycle and ammo track
 [Property] int ClipSize { get; set; }
 [Property] Model WeaponModel { get; set; }
 [Property] bool TwoHanded { get; set; }
+[Property] bool AlwaysRaised { get; set; }
+[Property] bool FireWhenLowered { get; set; }
 override Dictionary<string, ItemAction> GetActions()
 int GetClipAmmo( ItemInstance item )
 void SetClipAmmo( ItemInstance item, int amount )
@@ -107,6 +109,8 @@ override void OnInstanced( ItemInstance item )
 | `ClipSize` | Maximum ammo this weapon can hold in its magazine. |
 | `WeaponModel` | Model used when the weapon is held (viewmodel or world attachment). |
 | `TwoHanded` | Whether this weapon is two-handed (prevents offhand use). |
+| `AlwaysRaised` | If true, this weapon skips raise/lower (e.g., toolgun, physgun). |
+| `FireWhenLowered` | If true, this weapon can fire even when lowered (e.g., fists). |
 | `GetActions` |  |
 | `GetClipAmmo` | Get the current ammo in this weapon's clip. |
 | `SetClipAmmo` | Set the current ammo in this weapon's clip. |

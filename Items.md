@@ -158,3 +158,42 @@ new ItemAction
     OnCanRun = ( player, item ) => true                    // Visibility/availability check
 }
 ```
+
+### Action Bar / Timed Actions
+
+Hexagon provides a **progress bar system** for timed actions like lockpicking, searching, and crafting. The server controls the action; the client shows a centered progress bar.
+
+#### Basic Timed Action
+
+```csharp
+// Show a 3-second progress bar, then run callback
+ActionBarManager.SetAction( player, "Searching container...", 3f, ( p ) =>
+{
+    // Action completed — open the container
+    inventory.AddReceiver( p.Connection );
+} );
+```
+
+#### Stared Action (Must Keep Looking)
+
+```csharp
+// Cancel if player looks away from the target or moves too far
+ActionBarManager.DoStaredAction( player, doorGameObject, "Lockpicking...", 5f,
+    callback: ( p ) => { door.SetLocked( false ); },
+    onCancel: () => { ChatManager.SendSystemMessage( player, "Lockpicking cancelled." ); },
+    maxDistance: 130f
+);
+```
+
+#### Cancel
+
+```csharp
+ActionBarManager.CancelAction( player );
+```
+
+#### Hooks
+
+- `ICanStartActionListener` — return false to block an action from starting
+- `IActionCompletedListener` — fired when an action completes successfully
+- `IActionCancelledListener` — fired when an action is cancelled
+- `IActionBarUpdatedListener` — client-side, fired when the progress bar state changes
