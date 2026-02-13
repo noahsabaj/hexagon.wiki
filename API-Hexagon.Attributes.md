@@ -1,25 +1,5 @@
 # Hexagon.Attributes
 
-### AttributeDefinition : GameResource
-
-Defines an attribute type (e.g. Hunger, Stamina, Health). Create .attrib asset files in the s&box editor to define attribute types. Auto-registers with AttributeManager when the asset loads.
-
-```csharp
-[Property] string UniqueId { get; set; }
-[Property] string DisplayName { get; set; }
-[Property] float MinValue { get; set; }
-[Property] float MaxValue { get; set; }
-[Property] float StartValue { get; set; }
-```
-
-| Member | Description |
-|--------|-------------|
-| `UniqueId` | Unique identifier for this attribute (e.g. "hunger", "stamina"). |
-| `DisplayName` | Display name shown in UI. |
-| `MinValue` | Minimum value this attribute can reach. |
-| `MaxValue` | Maximum value this attribute can reach. |
-| `StartValue` | Starting value for new characters. |
-
 ### AttributeBoost
 
 A temporary or permanent modifier to a character's attribute. Boosts stack additively and are evaluated at runtime.
@@ -39,6 +19,26 @@ bool IsExpired
 | `Amount` | Flat amount to add (can be negative for debuffs). |
 | `ExpiresAt` | When this boost expires. Null = permanent. |
 | `IsExpired` | Whether this boost has expired. |
+
+### AttributeDefinition : GameResource
+
+Defines an attribute type (e.g. Hunger, Stamina, Health). Create .attrib asset files in the s&box editor to define attribute types. Auto-registers with AttributeManager when the asset loads.
+
+```csharp
+[Property] string UniqueId { get; set; }
+[Property] string DisplayName { get; set; }
+[Property] float MinValue { get; set; }
+[Property] float MaxValue { get; set; }
+[Property] float StartValue { get; set; }
+```
+
+| Member | Description |
+|--------|-------------|
+| `UniqueId` | Unique identifier for this attribute (e.g. "hunger", "stamina"). |
+| `DisplayName` | Display name shown in UI. |
+| `MinValue` | Minimum value this attribute can reach. |
+| `MaxValue` | Maximum value this attribute can reach. |
+| `StartValue` | Starting value for new characters. |
 
 ### AttributeManager (static)
 

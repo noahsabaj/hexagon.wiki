@@ -1,53 +1,5 @@
 # Hexagon.Items.Bases
 
-### WeaponItemDef : ItemDefinition
-
-Base definition for weapon items. Handles equip/unequip lifecycle and ammo tracking. Schema devs can subclass this for specific weapon types or use it directly via .item assets.
-
-```csharp
-[Property] string AmmoType { get; set; }
-[Property] int ClipSize { get; set; }
-[Property] Model WeaponModel { get; set; }
-[Property] bool TwoHanded { get; set; }
-override Dictionary<string, ItemAction> GetActions()
-int GetClipAmmo( ItemInstance item )
-void SetClipAmmo( ItemInstance item, int amount )
-override void OnInstanced( ItemInstance item )
-```
-
-| Member | Description |
-|--------|-------------|
-| `AmmoType` | The ammo definition ID this weapon uses. Empty for melee weapons. |
-| `ClipSize` | Maximum ammo this weapon can hold in its magazine. |
-| `WeaponModel` | Model used when the weapon is held (viewmodel or world attachment). |
-| `TwoHanded` | Whether this weapon is two-handed (prevents offhand use). |
-| `GetActions` |  |
-| `GetClipAmmo` | Get the current ammo in this weapon's clip. |
-| `SetClipAmmo` | Set the current ammo in this weapon's clip. |
-| `OnInstanced` |  |
-
-### OutfitItemDef : ItemDefinition
-
-Base definition for outfit/clothing items. When equipped, changes the player's model or bodygroups. Handles equip/unequip with model restoration.
-
-```csharp
-[Property] Model OutfitModel { get; set; }
-[Property] Dictionary<string, int> Bodygroups { get; set; }
-[Property] string Slot { get; set; }
-override Dictionary<string, ItemAction> GetActions()
-override void OnEquip( HexPlayerComponent player, ItemInstance item )
-override void OnUnequip( HexPlayerComponent player, ItemInstance item )
-```
-
-| Member | Description |
-|--------|-------------|
-| `OutfitModel` | The model to apply when this outfit is equipped. If null, the player keeps their current model. |
-| `Bodygroups` | Bodygroup overrides to apply when equipped. Key = bodygroup name, Value = choice index. |
-| `Slot` | Equipment slot this outfit occupies (e.g. "head", "torso", "legs", "feet"). |
-| `GetActions` |  |
-| `OnEquip` |  |
-| `OnUnequip` |  |
-
 ### AmmoItemDef : ItemDefinition
 
 Base definition for ammo items. When used, loads ammo into a compatible weapon in the player's inventory, or adds to a reserve ammo pool.
@@ -65,6 +17,28 @@ override bool OnUse( HexPlayerComponent player, ItemInstance item )
 | `AmmoAmount` | How much ammo this item gives when used. |
 | `GetActions` |  |
 | `OnUse` |  |
+
+### BagItemDef : ItemDefinition
+
+Base definition for bag/container items. When used, creates a nested inventory that the player can store additional items in.
+
+```csharp
+[Property] int BagWidth { get; set; }
+[Property] int BagHeight { get; set; }
+override Dictionary<string, ItemAction> GetActions()
+void OpenBag( HexPlayerComponent player, ItemInstance item )
+void CloseBag( HexPlayerComponent player, ItemInstance item )
+override void OnRemoved( ItemInstance item )
+```
+
+| Member | Description |
+|--------|-------------|
+| `BagWidth` | Width of the bag's internal inventory grid. |
+| `BagHeight` | Height of the bag's internal inventory grid. |
+| `GetActions` |  |
+| `OpenBag` | Open this bag for a player (adds them as a receiver of the bag's inventory). |
+| `CloseBag` | Close this bag for a player. |
+| `OnRemoved` |  |
 
 ### CurrencyItemDef : ItemDefinition
 
@@ -90,26 +64,52 @@ static ItemInstance CreateWithAmount( string definitionId, int amount, string ch
 | `OnInstanced` |  |
 | `CreateWithAmount` | Create a currency item with a specific amount. |
 
-### BagItemDef : ItemDefinition
+### OutfitItemDef : ItemDefinition
 
-Base definition for bag/container items. When used, creates a nested inventory that the player can store additional items in.
+Base definition for outfit/clothing items. When equipped, changes the player's model or bodygroups. Handles equip/unequip with model restoration.
 
 ```csharp
-[Property] int BagWidth { get; set; }
-[Property] int BagHeight { get; set; }
+[Property] Model OutfitModel { get; set; }
+[Property] Dictionary<string, int> Bodygroups { get; set; }
+[Property] string Slot { get; set; }
 override Dictionary<string, ItemAction> GetActions()
-void OpenBag( HexPlayerComponent player, ItemInstance item )
-void CloseBag( HexPlayerComponent player, ItemInstance item )
-override void OnRemoved( ItemInstance item )
+override void OnEquip( HexPlayerComponent player, ItemInstance item )
+override void OnUnequip( HexPlayerComponent player, ItemInstance item )
 ```
 
 | Member | Description |
 |--------|-------------|
-| `BagWidth` | Width of the bag's internal inventory grid. |
-| `BagHeight` | Height of the bag's internal inventory grid. |
+| `OutfitModel` | The model to apply when this outfit is equipped. If null, the player keeps their current model. |
+| `Bodygroups` | Bodygroup overrides to apply when equipped. Key = bodygroup name, Value = choice index. |
+| `Slot` | Equipment slot this outfit occupies (e.g. "head", "torso", "legs", "feet"). |
 | `GetActions` |  |
-| `OpenBag` | Open this bag for a player (adds them as a receiver of the bag's inventory). |
-| `CloseBag` | Close this bag for a player. |
-| `OnRemoved` |  |
+| `OnEquip` |  |
+| `OnUnequip` |  |
+
+### WeaponItemDef : ItemDefinition
+
+Base definition for weapon items. Handles equip/unequip lifecycle and ammo tracking. Schema devs can subclass this for specific weapon types or use it directly via .item assets.
+
+```csharp
+[Property] string AmmoType { get; set; }
+[Property] int ClipSize { get; set; }
+[Property] Model WeaponModel { get; set; }
+[Property] bool TwoHanded { get; set; }
+override Dictionary<string, ItemAction> GetActions()
+int GetClipAmmo( ItemInstance item )
+void SetClipAmmo( ItemInstance item, int amount )
+override void OnInstanced( ItemInstance item )
+```
+
+| Member | Description |
+|--------|-------------|
+| `AmmoType` | The ammo definition ID this weapon uses. Empty for melee weapons. |
+| `ClipSize` | Maximum ammo this weapon can hold in its magazine. |
+| `WeaponModel` | Model used when the weapon is held (viewmodel or world attachment). |
+| `TwoHanded` | Whether this weapon is two-handed (prevents offhand use). |
+| `GetActions` |  |
+| `GetClipAmmo` | Get the current ammo in this weapon's clip. |
+| `SetClipAmmo` | Set the current ammo in this weapon's clip. |
+| `OnInstanced` |  |
 
 ---

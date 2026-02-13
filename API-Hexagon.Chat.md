@@ -1,45 +1,5 @@
 # Hexagon.Chat
 
-### IChatClass (interface)
-
-Defines a chat class (IC, OOC, Yell, Whisper, etc.). Implement this interface and register with ChatManager to add custom chat types.
-
-```csharp
-string Name { get; }
-string Prefix { get; }
-float Range { get; }
-Color Color { get; }
-bool CanHear( HexPlayerComponent speaker, HexPlayerComponent listener )
-bool CanSay( HexPlayerComponent speaker, string message )
-string Format( HexPlayerComponent speaker, string message )
-```
-
-| Member | Description |
-|--------|-------------|
-| `Name` | Display name of this chat class (e.g. "In-Character", "OOC"). |
-| `Prefix` | The prefix that triggers this chat class (e.g. "/y", "/w", "/me"). Empty string means this is the default chat class (no prefix needed). |
-| `Range` | Maximum range in units. 0 = global (all players). |
-| `Color` | The color of this chat class in the chat panel. |
-| `CanHear` | Check if a listener can hear a message from this speaker. Called per-recipient after range filtering. |
-| `CanSay` | Check if a speaker is allowed to send a message in this chat class. Return false to block (e.g. rate limits, permissions). |
-| `Format` | Format the message for display (e.g. '{Name} says "{message}"'). |
-
-### HexChatComponent (sealed) : Component
-
-Network bridge for the chat system. Singleton component that lives on the HexagonFramework GameObject. Provides RPCs for sending and receiving chat messages. Color is passed as 3 floats (r, g, b) for RPC safety.
-
-```csharp
-static HexChatComponent Instance { get; set; }
-[Rpc.Host] void SendMessage( string rawMessage )
-void ReceiveMessage( string senderName, string chatClassName, string formattedMessage, float colorR, float colorG, float colorB )
-```
-
-| Member | Description |
-|--------|-------------|
-| `Instance` |  |
-| `SendMessage` | Called by clients to send a raw chat message to the server. The server will parse, permission-check, and route it. |
-| `ReceiveMessage` | Server-to-client broadcast of a formatted chat message. Only sent to filtered recipients via Rpc.FilterInclude. |
-
 ### ICChat : IChatClass
 
 Default in-character chat. No prefix. Range-limited. Format: {Name} says "{message}"
@@ -205,5 +165,45 @@ static void SendDirectMessage( HexPlayerComponent sender, Connection target, ICh
 | `ProcessMessage` | Process a raw message from a player. Handles prefix parsing, chat class routing, and falls through to CommandManager for unrecognized / prefixed input. |
 | `SendSystemMessage` | Send a system message to a specific player only. |
 | `SendDirectMessage` | Send a formatted message to specific recipients with a given chat class appearance. Useful for PM and other targeted chat. |
+
+### HexChatComponent (sealed) : Component
+
+Network bridge for the chat system. Singleton component that lives on the HexagonFramework GameObject. Provides RPCs for sending and receiving chat messages. Color is passed as 3 floats (r, g, b) for RPC safety.
+
+```csharp
+static HexChatComponent Instance { get; set; }
+[Rpc.Host] void SendMessage( string rawMessage )
+void ReceiveMessage( string senderName, string chatClassName, string formattedMessage, float colorR, float colorG, float colorB )
+```
+
+| Member | Description |
+|--------|-------------|
+| `Instance` |  |
+| `SendMessage` | Called by clients to send a raw chat message to the server. The server will parse, permission-check, and route it. |
+| `ReceiveMessage` | Server-to-client broadcast of a formatted chat message. Only sent to filtered recipients via Rpc.FilterInclude. |
+
+### IChatClass (interface)
+
+Defines a chat class (IC, OOC, Yell, Whisper, etc.). Implement this interface and register with ChatManager to add custom chat types.
+
+```csharp
+string Name { get; }
+string Prefix { get; }
+float Range { get; }
+Color Color { get; }
+bool CanHear( HexPlayerComponent speaker, HexPlayerComponent listener )
+bool CanSay( HexPlayerComponent speaker, string message )
+string Format( HexPlayerComponent speaker, string message )
+```
+
+| Member | Description |
+|--------|-------------|
+| `Name` | Display name of this chat class (e.g. "In-Character", "OOC"). |
+| `Prefix` | The prefix that triggers this chat class (e.g. "/y", "/w", "/me"). Empty string means this is the default chat class (no prefix needed). |
+| `Range` | Maximum range in units. 0 = global (all players). |
+| `Color` | The color of this chat class in the chat panel. |
+| `CanHear` | Check if a listener can hear a message from this speaker. Called per-recipient after range filtering. |
+| `CanSay` | Check if a speaker is allowed to send a message in this chat class. Return false to block (e.g. rate limits, permissions). |
+| `Format` | Format the message for display (e.g. '{Name} says "{message}"'). |
 
 ---

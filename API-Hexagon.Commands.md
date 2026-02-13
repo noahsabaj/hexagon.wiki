@@ -40,30 +40,6 @@ static CommandArg Optional( CommandArg arg, object defaultValue )
 | `Int` |  |
 | `Optional` | Make an existing argument optional with a default value. |
 
-### HexCommand
-
-Defines a chat command. Register with CommandManager.Register().
-
-```csharp
-string Name { get; set; }
-string Description { get; set; }
-string[] Aliases { get; set; }
-string Permission { get; set; }
-Func<HexPlayerComponent, bool> PermissionFunc { get; set; }
-CommandArg[] Arguments { get; set; }
-Func<HexPlayerComponent, CommandContext, string> OnRun { get; set; }
-```
-
-| Member | Description |
-|--------|-------------|
-| `Name` | Primary command name (without prefix). E.g. "givemoney". |
-| `Description` | Description shown in help text. |
-| `Aliases` | Alternative names for this command. |
-| `Permission` | Required permission flag string (e.g. "a" for admin, "s" for super admin). Empty = no permission required. |
-| `PermissionFunc` | Custom permission check function. If set, called in addition to flag check. |
-| `Arguments` | Argument definitions for this command. |
-| `OnRun` | Handler called when the command is executed. Parameters: (caller, context). Return a string message to send back to the caller. |
-
 ### CommandContext
 
 Contains parsed arguments for a command execution.
@@ -99,5 +75,29 @@ static string Execute( HexPlayerComponent caller, string name, string rawArgs )
 | `GetCommand` | Get a command by name or alias. |
 | `GetAllCommands` | Get all registered commands. |
 | `Execute` | Execute a command by name with raw argument input. Returns a message to send to the caller. Called by ChatManager when a /prefixed message doesn't match a chat class. |
+
+### HexCommand
+
+Defines a chat command. Register with CommandManager.Register().
+
+```csharp
+string Name { get; set; }
+string Description { get; set; }
+string[] Aliases { get; set; }
+string Permission { get; set; }
+Func<HexPlayerComponent, bool> PermissionFunc { get; set; }
+CommandArg[] Arguments { get; set; }
+Func<HexPlayerComponent, CommandContext, string> OnRun { get; set; }
+```
+
+| Member | Description |
+|--------|-------------|
+| `Name` | Primary command name (without prefix). E.g. "givemoney". |
+| `Description` | Description shown in help text. |
+| `Aliases` | Alternative names for this command. |
+| `Permission` | Required permission flag string (e.g. "a" for admin, "s" for super admin). Empty = no permission required. |
+| `PermissionFunc` | Custom permission check function. If set, called in addition to flag check. |
+| `Arguments` | Argument definitions for this command. |
+| `OnRun` | Handler called when the command is executed. Parameters: (caller, context). Return a string message to send back to the caller. |
 
 ---

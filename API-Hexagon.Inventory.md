@@ -1,31 +1,5 @@
 # Hexagon.Inventory
 
-### InventoryManager (static)
-
-Manages inventory lifecycle: creation, restoration, persistence, and dirty tracking.
-
-```csharp
-static IReadOnlyDictionary<string, HexInventory> Inventories
-static HexInventory Create( int width, int height, string ownerId, string type )
-static HexInventory CreateDefault( string ownerId, string type )
-static HexInventory Get( string inventoryId )
-static List<HexInventory> LoadForCharacter( string characterId )
-static void Delete( string inventoryId )
-static void SaveAll()
-static void Unload( string inventoryId )
-```
-
-| Member | Description |
-|--------|-------------|
-| `Inventories` | All active inventories. |
-| `Create` | Create a new inventory and persist it. |
-| `CreateDefault` | Create an inventory using the default config dimensions. |
-| `Get` | Get an inventory by ID. Loads from database if not in memory. |
-| `LoadForCharacter` | Load all inventories for a character. |
-| `Delete` | Delete an inventory and all its items. |
-| `SaveAll` | Save all dirty inventories and their items. |
-| `Unload` | Unload an inventory from memory (e.g. when a character disconnects). Saves first. |
-
 ### HexInventory
 
 A grid-based inventory. Items occupy Width x Height cells at specific (X, Y) positions. Supports receiver-based networking - only players who should see this inventory receive its contents. Inventories are persisted to the database and restored when characters load.
@@ -155,5 +129,31 @@ void ReceiveVendorResult( bool success, string message )
 | `RequestUseItem` | Client requests to use an item from an inventory. |
 | `RequestBuyItem` | Client requests to buy an item from a vendor. |
 | `RequestSellItem` | Client requests to sell an item to a vendor. |
+
+### InventoryManager (static)
+
+Manages inventory lifecycle: creation, restoration, persistence, and dirty tracking.
+
+```csharp
+static IReadOnlyDictionary<string, HexInventory> Inventories
+static HexInventory Create( int width, int height, string ownerId, string type )
+static HexInventory CreateDefault( string ownerId, string type )
+static HexInventory Get( string inventoryId )
+static List<HexInventory> LoadForCharacter( string characterId )
+static void Delete( string inventoryId )
+static void SaveAll()
+static void Unload( string inventoryId )
+```
+
+| Member | Description |
+|--------|-------------|
+| `Inventories` | All active inventories. |
+| `Create` | Create a new inventory and persist it. |
+| `CreateDefault` | Create an inventory using the default config dimensions. |
+| `Get` | Get an inventory by ID. Loads from database if not in memory. |
+| `LoadForCharacter` | Load all inventories for a character. |
+| `Delete` | Delete an inventory and all its items. |
+| `SaveAll` | Save all dirty inventories and their items. |
+| `Unload` | Unload an inventory from memory (e.g. when a character disconnects). Saves first. |
 
 ---

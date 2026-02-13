@@ -1,23 +1,5 @@
 # Hexagon.UI
 
-### IHexPanel (interface)
-
-Interface for all Hexagon UI panels. Implement on PanelComponents to allow HexUIManager to discover and coordinate them. Schema devs can replace default panels by disabling the built-in ones and adding their own IHexPanel implementations.
-
-```csharp
-string PanelName { get; }
-bool IsOpen { get; }
-void Open()
-void Close()
-```
-
-| Member | Description |
-|--------|-------------|
-| `PanelName` | Unique name for this panel (e.g. "CharacterSelect", "Inventory"). |
-| `IsOpen` | Whether this panel is currently visible. |
-| `Open` | Show the panel. |
-| `Close` | Hide the panel. |
-
 ### UIState (enum)
 
 UI state machine states.
@@ -65,5 +47,23 @@ static void EnsureUI( Scene scene )
 | Member | Description |
 |--------|-------------|
 | `EnsureUI` | Ensure HexUIManager and all default panels exist in the scene. If a HexUIManager is already present, this is a no-op. |
+
+### IHexPanel (interface)
+
+Interface for all Hexagon UI panels. Implement on PanelComponents to allow HexUIManager to discover and coordinate them. Schema devs can replace default panels by disabling the built-in ones and adding their own IHexPanel implementations.
+
+```csharp
+string PanelName { get; }
+bool IsOpen { get; }
+void Open()
+void Close()
+```
+
+| Member | Description |
+|--------|-------------|
+| `PanelName` | Unique name for this panel (e.g. "CharacterSelect", "Inventory"). |
+| `IsOpen` | Whether this panel is currently visible. |
+| `Open` | Show the panel. |
+| `Close` | Hide the panel. |
 
 ---

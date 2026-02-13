@@ -1,5 +1,43 @@
 # Hexagon.Characters
 
+### CharacterManager (static)
+
+Manages character CRUD operations, auto-save, and CharVar metadata discovery. Initialized by HexagonFramework on startup.
+
+```csharp
+static IReadOnlyDictionary<string, CharVarInfo> CharVars
+static CharVarInfo GetCharVarInfo( string name )
+static IEnumerable<CharVarInfo> GetPublicCharVars()
+static IEnumerable<CharVarInfo> GetLocalCharVars()
+static HexCharacter CreateCharacter( HexPlayerComponent player, HexCharacterData data )
+static bool LoadCharacter( HexPlayerComponent player, string characterId )
+static void UnloadCharacter( HexPlayerComponent player )
+static bool DeleteCharacter( HexPlayerComponent player, string characterId )
+static List<HexCharacterData> GetCharacterList( ulong steamId )
+static HexCharacter GetActiveCharacter( string characterId )
+static IReadOnlyDictionary<string, HexCharacter> GetActiveCharacters()
+static string ValidateCharacterData( HexCharacterData data )
+static void SaveAll()
+static HexCharacterData CreateDefaultData()
+```
+
+| Member | Description |
+|--------|-------------|
+| `CharVars` | All discovered CharVar metadata. |
+| `GetCharVarInfo` | Get CharVar metadata by property name. |
+| `GetPublicCharVars` | Get all CharVars that are public (not Local, not NoNetworking). |
+| `GetLocalCharVars` | Get all CharVars that are Local (owner-only networking). |
+| `CreateCharacter` | Create a new character for a player. |
+| `LoadCharacter` | Load a character for a player by character ID. |
+| `UnloadCharacter` | Unload the active character from a player (save + disconnect). |
+| `DeleteCharacter` | Delete a character permanently. |
+| `GetCharacterList` | Get the character list for a player by Steam ID. |
+| `GetActiveCharacter` | Get an active character by ID. |
+| `GetActiveCharacters` | Get all active characters. |
+| `ValidateCharacterData` | Validate character data against CharVar constraints. Returns null if valid, or an error message string if invalid. |
+| `SaveAll` | Save all active characters that have dirty data. |
+| `CreateDefaultData` | Create an instance of the schema's character data type with defaults applied. |
+
 ### CharVarAttribute : Attribute
 
 Marks a property on a HexCharacterData subclass as a character variable. The framework handles persistence, networking, and validation automatically. Usage: [CharVar(Default = "John Doe")] public string Name { get; set; } [CharVar(Local = true)] public int Money { get; set; }  // Owner-only [CharVar(NoNetworking = true)] public Dictionary&lt;string, object&gt; ServerData { get; set; }
@@ -125,6 +163,42 @@ object GetValue( HexCharacterData data )
 void SetValue( HexCharacterData data, object value )
 ```
 
+### HexGameManager (sealed) : Component, Component.INetworkListener
+
+Handles player connections and spawning. Attach this to a GameObject in your scene alongside HexagonFramework. When a player connects: 1. Spawns the PlayerPrefab (or a default first-person player if no prefab is assigned) 2. Loads their character list 3. Fires IPlayerConnectedListener 4. Auto-loads their last character (or sends character list to client) When no PlayerPrefab is set, the default player includes PlayerController (movement, camera, interaction), a citizen model with Dresser, configured for first-person RP.
+
+```csharp
+[Property] GameObject PlayerPrefab { get; set; }
+[Property] Vector3 SpawnPosition { get; set; }
+readonly Dictionary<ulong, HexPlayerComponent> Players
+static HexPlayerComponent GetPlayer( ulong steamId )
+static HexPlayerComponent GetPlayer( Connection connection )
+void OnActive( Connection connection )
+void OnDisconnected( Connection connection )
+```
+
+| Member | Description |
+|--------|-------------|
+| `PlayerPrefab` | Optional prefab to spawn for each connecting player. If null, a default first-person player is created with PlayerController, citizen model, and Dresser. If set, must have a HexPlayerComponent (one will be added automatically if missing). |
+| `SpawnPosition` | World position to spawn players at. Override via IPlayerSpawnListener. |
+| `Players` | All currently connected players. |
+| `GetPlayer` | Get a player component by Steam ID. |
+| `GetPlayer` | Get a player component by Connection. |
+| `OnActive` |  |
+| `OnDisconnected` |  |
+
+### HexModelHandler (sealed) : Component, ICharacterLoadedListener
+
+Listens for character load events and applies character model/speeds to the player. Added to the HexagonFramework GameObject during initialization.
+
+```csharp
+void OnCharacterLoaded( HexPlayerComponent player, HexCharacter character )
+```
+
+| Member | Description |
+|--------|-------------|
+| `OnCharacterLoaded` | When a character loads, apply their model and speed settings. |
+
 ### CharacterListEntry
 
 Lightweight DTO for character list sent to clients.
@@ -186,44 +260,6 @@ T GetPrivateVar<T>( string name, T defaultValue )
 | `RequestDeleteCharacter` | Client requests to delete a character. |
 | `GetPrivateVar` | Client-side: get a private CharVar value that was synced from the server. |
 
-### CharacterManager (static)
-
-Manages character CRUD operations, auto-save, and CharVar metadata discovery. Initialized by HexagonFramework on startup.
-
-```csharp
-static IReadOnlyDictionary<string, CharVarInfo> CharVars
-static CharVarInfo GetCharVarInfo( string name )
-static IEnumerable<CharVarInfo> GetPublicCharVars()
-static IEnumerable<CharVarInfo> GetLocalCharVars()
-static HexCharacter CreateCharacter( HexPlayerComponent player, HexCharacterData data )
-static bool LoadCharacter( HexPlayerComponent player, string characterId )
-static void UnloadCharacter( HexPlayerComponent player )
-static bool DeleteCharacter( HexPlayerComponent player, string characterId )
-static List<HexCharacterData> GetCharacterList( ulong steamId )
-static HexCharacter GetActiveCharacter( string characterId )
-static IReadOnlyDictionary<string, HexCharacter> GetActiveCharacters()
-static string ValidateCharacterData( HexCharacterData data )
-static void SaveAll()
-static HexCharacterData CreateDefaultData()
-```
-
-| Member | Description |
-|--------|-------------|
-| `CharVars` | All discovered CharVar metadata. |
-| `GetCharVarInfo` | Get CharVar metadata by property name. |
-| `GetPublicCharVars` | Get all CharVars that are public (not Local, not NoNetworking). |
-| `GetLocalCharVars` | Get all CharVars that are Local (owner-only networking). |
-| `CreateCharacter` | Create a new character for a player. |
-| `LoadCharacter` | Load a character for a player by character ID. |
-| `UnloadCharacter` | Unload the active character from a player (save + disconnect). |
-| `DeleteCharacter` | Delete a character permanently. |
-| `GetCharacterList` | Get the character list for a player by Steam ID. |
-| `GetActiveCharacter` | Get an active character by ID. |
-| `GetActiveCharacters` | Get all active characters. |
-| `ValidateCharacterData` | Validate character data against CharVar constraints. Returns null if valid, or an error message string if invalid. |
-| `SaveAll` | Save all active characters that have dirty data. |
-| `CreateDefaultData` | Create an instance of the schema's character data type with defaults applied. |
-
 ### HexPlayerSetup (static)
 
 Static helper that builds a default player GameObject when no custom PlayerPrefab is assigned. Adds PlayerController (movement, camera, interaction), citizen model, and Dresser.
@@ -237,41 +273,5 @@ static void ApplyCharacterToPlayer( HexPlayerComponent player, HexCharacter char
 |--------|-------------|
 | `BuildDefaultPlayer` | Configure a bare GameObject as a fully functional first-person player. Adds PlayerController, SkinnedModelRenderer (citizen), and Dresser. |
 | `ApplyCharacterToPlayer` | Apply character-specific data to an existing player (model, speeds). Called when a character loads or changes. |
-
-### HexModelHandler (sealed) : Component, ICharacterLoadedListener
-
-Listens for character load events and applies character model/speeds to the player. Added to the HexagonFramework GameObject during initialization.
-
-```csharp
-void OnCharacterLoaded( HexPlayerComponent player, HexCharacter character )
-```
-
-| Member | Description |
-|--------|-------------|
-| `OnCharacterLoaded` | When a character loads, apply their model and speed settings. |
-
-### HexGameManager (sealed) : Component, Component.INetworkListener
-
-Handles player connections and spawning. Attach this to a GameObject in your scene alongside HexagonFramework. When a player connects: 1. Spawns the PlayerPrefab (or a default first-person player if no prefab is assigned) 2. Loads their character list 3. Fires IPlayerConnectedListener 4. Auto-loads their last character (or sends character list to client) When no PlayerPrefab is set, the default player includes PlayerController (movement, camera, interaction), a citizen model with Dresser, configured for first-person RP.
-
-```csharp
-[Property] GameObject PlayerPrefab { get; set; }
-[Property] Vector3 SpawnPosition { get; set; }
-readonly Dictionary<ulong, HexPlayerComponent> Players
-static HexPlayerComponent GetPlayer( ulong steamId )
-static HexPlayerComponent GetPlayer( Connection connection )
-void OnActive( Connection connection )
-void OnDisconnected( Connection connection )
-```
-
-| Member | Description |
-|--------|-------------|
-| `PlayerPrefab` | Optional prefab to spawn for each connecting player. If null, a default first-person player is created with PlayerController, citizen model, and Dresser. If set, must have a HexPlayerComponent (one will be added automatically if missing). |
-| `SpawnPosition` | World position to spawn players at. Override via IPlayerSpawnListener. |
-| `Players` | All currently connected players. |
-| `GetPlayer` | Get a player component by Steam ID. |
-| `GetPlayer` | Get a player component by Connection. |
-| `OnActive` |  |
-| `OnDisconnected` |  |
 
 ---

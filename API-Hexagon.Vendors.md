@@ -1,5 +1,33 @@
 # Hexagon.Vendors
 
+### VendorComponent (sealed) : Component, Component.IPressable
+
+A world-placed vendor NPC that players can interact with to buy and sell items. Interacted with via the USE key (IPressable). Place on any GameObject in the scene. Set VendorId in the editor or let it auto-generate. Configure the catalog via admin commands or the public API.
+
+```csharp
+[Property] string VendorId { get; set; }
+[Property] string VendorName { get; set; }
+VendorData Data
+bool CanPress( Component.IPressable.Event e )
+bool Press( Component.IPressable.Event e )
+void AddItem( string definitionId, int buyPrice, int sellPrice )
+bool RemoveItem( string definitionId )
+List<VendorItem> GetItems()
+VendorItem GetVendorItem( string definitionId )
+```
+
+| Member | Description |
+|--------|-------------|
+| `VendorId` | Unique identifier for this vendor. Auto-generated if empty on enable. |
+| `VendorName` | Display name shown in the tooltip and UI. |
+| `Data` | The underlying vendor data loaded from the database. |
+| `CanPress` |  |
+| `Press` |  |
+| `AddItem` | Add or update an item in the vendor's catalog. |
+| `RemoveItem` | Remove an item from the vendor's catalog. |
+| `GetItems` | Get all items in the vendor's catalog. |
+| `GetVendorItem` | Get a specific vendor item by definition ID. |
+
 ### VendorItem
 
 A single item entry in a vendor's catalog with buy/sell prices.
@@ -49,33 +77,5 @@ static VendorData LoadVendor( string vendorId )
 | `GetAllVendors` | Get all registered vendors. |
 | `SaveVendor` | Save vendor data to the database. |
 | `LoadVendor` | Load vendor data from the database. |
-
-### VendorComponent (sealed) : Component, Component.IPressable
-
-A world-placed vendor NPC that players can interact with to buy and sell items. Interacted with via the USE key (IPressable). Place on any GameObject in the scene. Set VendorId in the editor or let it auto-generate. Configure the catalog via admin commands or the public API.
-
-```csharp
-[Property] string VendorId { get; set; }
-[Property] string VendorName { get; set; }
-VendorData Data
-bool CanPress( Component.IPressable.Event e )
-bool Press( Component.IPressable.Event e )
-void AddItem( string definitionId, int buyPrice, int sellPrice )
-bool RemoveItem( string definitionId )
-List<VendorItem> GetItems()
-VendorItem GetVendorItem( string definitionId )
-```
-
-| Member | Description |
-|--------|-------------|
-| `VendorId` | Unique identifier for this vendor. Auto-generated if empty on enable. |
-| `VendorName` | Display name shown in the tooltip and UI. |
-| `Data` | The underlying vendor data loaded from the database. |
-| `CanPress` |  |
-| `Press` |  |
-| `AddItem` | Add or update an item in the vendor's catalog. |
-| `RemoveItem` | Remove an item from the vendor's catalog. |
-| `GetItems` | Get all items in the vendor's catalog. |
-| `GetVendorItem` | Get a specific vendor item by definition ID. |
 
 ---

@@ -1,5 +1,19 @@
 # Hexagon.Core
 
+### HexagonFramework (sealed) : Component
+
+The core bootstrap component for the Hexagon roleplay framework. Attach this to a persistent GameObject in your scene to initialize all systems.
+
+```csharp
+static HexagonFramework Instance { get; set; }
+static bool IsInitialized { get; set; }
+```
+
+| Member | Description |
+|--------|-------------|
+| `Instance` |  |
+| `IsInitialized` | Whether the framework has finished initialization. |
+
 ### HexEvents (static)
 
 Central event system for Hexagon. Provides two mechanisms: 1. Interface-based: Components implement listener interfaces and are auto-discovered via Scene. 2. Static events: Non-Component code subscribes to Action delegates.
@@ -69,19 +83,5 @@ int Priority { get; set; }
 TypeDescription Type { get; set; }
 IHexPlugin Instance { get; set; }
 ```
-
-### HexagonFramework (sealed) : Component
-
-The core bootstrap component for the Hexagon roleplay framework. Attach this to a persistent GameObject in your scene to initialize all systems.
-
-```csharp
-static HexagonFramework Instance { get; set; }
-static bool IsInitialized { get; set; }
-```
-
-| Member | Description |
-|--------|-------------|
-| `Instance` |  |
-| `IsInitialized` | Whether the framework has finished initialization. |
 
 ---

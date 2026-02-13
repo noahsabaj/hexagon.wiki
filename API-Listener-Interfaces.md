@@ -252,16 +252,16 @@ interface IVendorResultListener
 ### UI
 
 ```csharp
-// Fired when the death screen respawn button is pressed. Schema devs implement this to handle respawn logic.
-interface IDeathScreenRespawnListener
-{
-    void OnRespawnRequested( HexPlayerComponent player );
-}
-
 // Client-side: fired when the chat input should be focused (ENTER pressed).
 interface IChatFocusRequestListener
 {
     void OnChatFocusRequested();
+}
+
+// Fired when the death screen respawn button is pressed. Schema devs implement this to handle respawn logic.
+interface IDeathScreenRespawnListener
+{
+    void OnRespawnRequested( HexPlayerComponent player );
 }
 
 ```
