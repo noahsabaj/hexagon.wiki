@@ -40,5 +40,4 @@
 - [[Hexagon.Vendors|API-Hexagon.Vendors]]
 - [[Hexagon.UI|API-Hexagon.UI]]
 - [[Hexagon.Persistence|API-Hexagon.Persistence]]
-- [[Hexagon.Schema|API-Hexagon.Schema]]
 - [[Listener Interfaces|API-Listener-Interfaces]]
