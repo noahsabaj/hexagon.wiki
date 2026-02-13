@@ -48,5 +48,4 @@ Full public API surface, auto-generated from source code.
 - [[Hexagon.Vendors|API-Hexagon.Vendors]] -- Vendor buy/sell system
 - [[Hexagon.UI|API-Hexagon.UI]] -- UI manager and panels
 - [[Hexagon.Persistence|API-Hexagon.Persistence]] -- Database manager
-- [[Hexagon.Schema|API-Hexagon.Schema]] -- Skeleton schema reference
 - [[Listener Interfaces|API-Listener-Interfaces]] -- All hook/event interfaces
