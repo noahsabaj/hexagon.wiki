@@ -2,7 +2,7 @@
 
 All listener interfaces for the Hexagon event system. Implement on a Component for auto-discovery via `Scene.GetAll<T>()`.
 
-### Framework Lifecycle
+### Core
 
 ```csharp
 // Called when the Hexagon framework has finished initializing all systems.
@@ -19,7 +19,18 @@ interface IFrameworkShutdownListener
 
 ```
 
-### Characters & Players
+### Attributes
+
+```csharp
+// Fired when a character's effective attribute value changes (base or boost change).
+interface IAttributeChangedListener
+{
+    void OnAttributeChanged( HexCharacter character, string attributeId, float oldValue, float newValue );
+}
+
+```
+
+### Characters
 
 ```csharp
 // Called when a player has fully connected and their GameObject is spawned.
@@ -112,17 +123,6 @@ interface ICanRunCommandListener
 
 ```
 
-### Permissions
-
-```csharp
-// Hook for schema-defined permission checks beyond simple flags. Return false to deny the permission.
-interface IPermissionCheckListener
-{
-    bool OnPermissionCheck( HexPlayerComponent player, string permission );
-}
-
-```
-
 ### Currency
 
 ```csharp
@@ -136,17 +136,6 @@ interface ICanMoneyChangeListener
 interface IMoneyChangedListener
 {
     void OnMoneyChanged( HexCharacter character, int oldAmount, int newAmount, string reason );
-}
-
-```
-
-### Attributes
-
-```csharp
-// Fired when a character's effective attribute value changes (base or boost change).
-interface IAttributeChangedListener
-{
-    void OnAttributeChanged( HexCharacter character, string attributeId, float oldValue, float newValue );
 }
 
 ```
@@ -192,6 +181,132 @@ interface ICanKickDoorListener
 
 ```
 
+### Factions
+
+```csharp
+// Permission hook: can this loadout be applied? Return false to block.
+interface ICanApplyLoadoutListener
+{
+    bool CanApplyLoadout( HexPlayerComponent player, Characters.HexCharacter character, ClassDefinition classDef ); // Called before a class loadout is applied to a character.
+}
+
+// Fired after a class loadout has been applied to a character.
+interface ILoadoutAppliedListener
+{
+    void OnLoadoutApplied( HexPlayerComponent player, Characters.HexCharacter character, List<Items.ItemInstance> items ); // Called after loadout items have been granted to a character.
+}
+
+```
+
+### Interaction
+
+```csharp
+// Permission hook: can this timed action start? Return false to block.
+interface ICanStartActionListener
+{
+    bool CanStartAction( HexPlayerComponent player, string actionText );
+}
+
+// Fired when a timed action completes successfully.
+interface IActionCompletedListener
+{
+    void OnActionCompleted( HexPlayerComponent player, string actionText );
+}
+
+// Fired when a timed action is cancelled (looked away, moved too far, or explicit cancel).
+interface IActionCancelledListener
+{
+    void OnActionCancelled( HexPlayerComponent player, string actionText );
+}
+
+// Client-side: fired when action bar state changes (for UI updates).
+interface IActionBarUpdatedListener
+{
+    void OnActionBarUpdated( HexPlayerComponent player );
+}
+
+// Permission hook: can this player raise their weapon? Return false to block.
+interface ICanRaiseWeaponListener
+{
+    bool CanRaiseWeapon( HexPlayerComponent player );
+}
+
+// Fired when a player's weapon raise state changes.
+interface IWeaponRaisedListener
+{
+    void OnWeaponRaised( HexPlayerComponent player, bool isRaised );
+}
+
+// Permission hook: can this player fire their weapon? Schema weapon code should check both this hook and WeaponRaiseComponent.CanFire.
+interface ICanFireWeaponListener
+{
+    bool CanFireWeapon( HexPlayerComponent player );
+}
+
+```
+
+### Inventory
+
+```csharp
+// Client-side: fired when an inventory snapshot is received or updated.
+interface IInventoryUpdatedListener
+{
+    void OnInventoryUpdated( string inventoryId );
+}
+
+// Client-side: fired when an inventory is no longer available (e.g. closed storage).
+interface IInventoryRemovedListener
+{
+    void OnInventoryRemoved( string inventoryId );
+}
+
+// Client-side: fired when a vendor catalog is received.
+interface IVendorCatalogReceivedListener
+{
+    void OnVendorCatalogReceived( string vendorId, string vendorName, List<VendorCatalogEntry> items );
+}
+
+// Client-side: fired when a vendor buy/sell result is received.
+interface IVendorResultListener
+{
+    void OnVendorResult( bool success, string message );
+}
+
+```
+
+### Items.Bases
+
+```csharp
+// Fired after a consumable item is successfully consumed.
+interface IItemConsumedListener
+{
+    void OnItemConsumed( HexPlayerComponent player, ItemInstance item ); // Called after a consumable item has been used and consumed.
+}
+
+```
+
+### Logging
+
+```csharp
+// Listener interface for receiving log entries in real-time.
+interface ILogListener
+{
+    void OnLog( LogEntry entry );
+}
+
+```
+
+### Permissions
+
+```csharp
+// Hook for schema-defined permission checks beyond simple flags. Return false to deny the permission.
+interface IPermissionCheckListener
+{
+    bool OnPermissionCheck( HexPlayerComponent player, string permission );
+}
+
+```
+
 ### Storage
 
 ```csharp
@@ -211,6 +326,29 @@ interface IStorageOpenedListener
 interface IStorageClosedListener
 {
     void OnStorageClosed( HexPlayerComponent player, StorageComponent storage );
+}
+
+```
+
+### UI
+
+```csharp
+// Client-side: fired when the chat input should be focused (ENTER pressed).
+interface IChatFocusRequestListener
+{
+    void OnChatFocusRequested();
+}
+
+// Fired when the death screen respawn button is pressed. Schema devs implement this to handle respawn logic.
+interface IDeathScreenRespawnListener
+{
+    void OnRespawnRequested( HexPlayerComponent player );
+}
+
+// Client-side: fired when a notification toast is received.
+interface INotificationReceivedListener
+{
+    void OnNotificationReceived( string message, float duration ); // Called on the client when a toast notification arrives.
 }
 
 ```
@@ -246,69 +384,6 @@ interface IItemSoldListener
 interface IVendorOpenedListener
 {
     void OnVendorOpened( HexPlayerComponent player, VendorComponent vendor );
-}
-
-```
-
-### Inventory
-
-```csharp
-// Client-side: fired when an inventory snapshot is received or updated.
-interface IInventoryUpdatedListener
-{
-    void OnInventoryUpdated( string inventoryId );
-}
-
-// Client-side: fired when an inventory is no longer available (e.g. closed storage).
-interface IInventoryRemovedListener
-{
-    void OnInventoryRemoved( string inventoryId );
-}
-
-// Client-side: fired when a vendor catalog is received.
-interface IVendorCatalogReceivedListener
-{
-    void OnVendorCatalogReceived( string vendorId, string vendorName, List<VendorCatalogEntry> items );
-}
-
-// Client-side: fired when a vendor buy/sell result is received.
-interface IVendorResultListener
-{
-    void OnVendorResult( bool success, string message );
-}
-
-```
-
-### UI
-
-```csharp
-// Client-side: fired when the chat input should be focused (ENTER pressed).
-interface IChatFocusRequestListener
-{
-    void OnChatFocusRequested();
-}
-
-// Fired when the death screen respawn button is pressed. Schema devs implement this to handle respawn logic.
-interface IDeathScreenRespawnListener
-{
-    void OnRespawnRequested( HexPlayerComponent player );
-}
-
-// Client-side: fired when a notification toast is received.
-interface INotificationReceivedListener
-{
-    void OnNotificationReceived( string message, float duration ); // Called on the client when a toast notification arrives.
-}
-
-```
-
-### Logging
-
-```csharp
-// Listener interface for receiving log entries in real-time.
-interface ILogListener
-{
-    void OnLog( LogEntry entry );
 }
 
 ```
