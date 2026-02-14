@@ -276,6 +276,12 @@ interface IDeathScreenRespawnListener
     void OnRespawnRequested( HexPlayerComponent player );
 }
 
+// Client-side: fired when a notification toast is received.
+interface INotificationReceivedListener
+{
+    void OnNotificationReceived( string message, float duration ); // Called on the client when a toast notification arrives.
+}
+
 ```
 
 ### Logging

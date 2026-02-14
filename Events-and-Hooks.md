@@ -217,6 +217,11 @@ public interface IChatFocusRequestListener
 {
     void OnChatFocusRequested();
 }
+
+public interface INotificationReceivedListener
+{
+    void OnNotificationReceived( string message, float duration );
+}
 ```
 
 #### Logging

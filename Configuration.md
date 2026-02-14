@@ -64,3 +64,7 @@ HexConfig.Add( "gameplay.walkSpeed", 200f, "Walk speed", "Gameplay",
 | `inventory.defaultHeight` | 4 | Default inventory grid height. |
 | `currency.symbol` | "$" | Currency display symbol. |
 | `currency.startingAmount` | 0 | Default starting money. |
+| `notification.defaultDuration` | 8 | Toast notification duration in seconds. |
+| `notification.maxVisible` | 5 | Max simultaneous toast notifications. |
+| `crosshair.enabled` | true | Show crosshair on screen. |
+| `crosshair.hideWhenLowered` | true | Hide crosshair when weapon is lowered. |
