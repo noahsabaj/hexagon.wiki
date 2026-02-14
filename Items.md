@@ -18,6 +18,7 @@ Hexagon ships with several `ItemDefinition` subclasses for common RP item types:
 | `OutfitItemDef` | `OutfitModel`, `Bodygroups`, `Slot` | Wear/take off actions. Applies clothing to the character model. |
 | `CurrencyItemDef` | `DefaultAmount` | Adds to character money on use. Pick up action. |
 | `AmmoItemDef` | `AmmoType`, `AmmoAmount` | Loads into compatible weapons. Use action. |
+| `ConsumableItemDef` | `UseTime`, `UseSound`, `ConsumeVerb` | Timed or instant consumption. Override `OnConsume` for effects. |
 
 ### Registering Items
 
@@ -79,6 +80,18 @@ ammo.Category = "Ammo";
 ammo.AmmoType = "9mm";
 ammo.AmmoAmount = 12;
 ItemManager.Register( ammo );
+
+// Consumable
+var medkit = TypeLibrary.Create<ConsumableItemDef>();
+medkit.UniqueId = "consumable_medkit";
+medkit.DisplayName = "Medkit";
+medkit.Description = "A first-aid kit. Restores health.";
+medkit.Width = 1;
+medkit.Height = 1;
+medkit.Category = "Medical";
+medkit.UseTime = 3f;
+medkit.ConsumeVerb = "Healing...";
+ItemManager.Register( medkit );
 ```
 
 **Note:** Use `DisplayName` (not `Name`) for the item's display name.
@@ -90,6 +103,46 @@ ItemInstance item = ItemManager.CreateInstance( "weapon_pistol", characterId );
 ```
 
 This creates a new database-backed instance of the "weapon_pistol" definition, owned by the specified character.
+
+### Consumable Items
+
+`ConsumableItemDef` provides a base class for food, drinks, medical supplies, and other items consumed on use. It supports both instant and timed consumption with an action bar.
+
+**Creating a custom consumable:**
+
+```csharp
+public class MedkitDef : ConsumableItemDef
+{
+    [Property] public int HealAmount { get; set; } = 50;
+
+    public override bool OnConsume( HexPlayerComponent player, ItemInstance item )
+    {
+        // Apply healing effect
+        var health = AttributeManager.GetAttribute( player.Character, "health" );
+        AttributeManager.SetAttribute( player.Character, "health", health + HealAmount );
+        return true; // true = destroy the item, false = keep it
+    }
+}
+```
+
+**ConsumableItemDef properties:**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `UseTime` | `float` | 0 | Seconds to consume. 0 = instant. |
+| `UseSound` | `string` | "" | Sound to play when consumption starts. |
+| `ConsumeVerb` | `string` | "Using" | Action bar text (e.g. "Eating...", "Drinking..."). |
+
+If `UseTime > 0`, the framework uses `ActionBarManager.DoStaredAction` -- the player must stay still and looking at their target for the duration. If they move or look away, consumption is cancelled.
+
+**Hook:** `IItemConsumedListener` fires after successful consumption:
+
+```csharp
+public interface IItemConsumedListener
+{
+    void OnItemConsumed( HexPlayerComponent player, ItemInstance item );
+}
+```
 
 ### Custom Item Behavior
 

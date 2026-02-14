@@ -40,6 +40,28 @@ override void OnRemoved( ItemInstance item )
 | `CloseBag` | Close this bag for a player. |
 | `OnRemoved` |  |
 
+### ConsumableItemDef : ItemDefinition
+
+Base definition for consumable items (food, drinks, medical supplies, etc.). When used, runs a timed action (if UseTime > 0) then calls OnConsume for schema-defined effects. Return true from OnConsume to destroy the item, false to keep it.
+
+```csharp
+[Property] float UseTime { get; set; }
+[Property] string UseSound { get; set; }
+[Property] string ConsumeVerb { get; set; }
+override Dictionary<string, ItemAction> GetActions()
+override bool OnUse( HexPlayerComponent player, ItemInstance item )
+virtual bool OnConsume( HexPlayerComponent player, ItemInstance item )
+```
+
+| Member | Description |
+|--------|-------------|
+| `UseTime` | Time in seconds to consume the item. 0 = instant consumption. If > 0, uses ActionBarManager.DoStaredAction with the ConsumeVerb text. |
+| `UseSound` | Optional sound to play when consumption starts. |
+| `ConsumeVerb` | Action bar text shown during timed consumption (e.g. "Eating...", "Drinking..."). |
+| `GetActions` |  |
+| `OnUse` |  |
+| `OnConsume` | Called when consumption completes. Override in schema subclasses for custom effects (healing, buffs, etc.). Return true to destroy the item, false to keep it. |
+
 ### CurrencyItemDef : ItemDefinition
 
 Base definition for physical currency items. When picked up or used, adds to the character's money. Supports split/merge for different denominations.

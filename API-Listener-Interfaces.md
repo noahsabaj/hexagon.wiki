@@ -172,6 +172,24 @@ interface IDoorOwnerChangedListener
     void OnDoorOwnerChanged( DoorComponent door, string oldOwnerId, string newOwnerId, bool isFaction );
 }
 
+// Fired when a door's lock takes damage from shooting or kicking.
+interface IDoorDamagedListener
+{
+    void OnDoorDamaged( HexPlayerComponent attacker, DoorComponent door, float damage, int remainingHealth ); // Called when a door's lock is damaged.
+}
+
+// Fired when a door's lock is destroyed and the door is breached open.
+interface IDoorBreachedListener
+{
+    void OnDoorBreached( HexPlayerComponent attacker, DoorComponent door ); // Called when a door's lock breaks and the door swings open.
+}
+
+// Permission hook: can a player kick this door? Return false to block.
+interface ICanKickDoorListener
+{
+    bool CanKickDoor( HexPlayerComponent player, DoorComponent door ); // Called before a player attempts to kick a door.
+}
+
 ```
 
 ### Storage

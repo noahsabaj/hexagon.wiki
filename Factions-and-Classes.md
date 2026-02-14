@@ -91,3 +91,44 @@ List<FactionDefinition> defaults = FactionManager.GetDefaultFactions();
 List<ClassDefinition> classes = FactionManager.GetClassesForFaction( "police" );
 bool canJoin = FactionManager.CanJoinFaction( "police" ); // checks MaxPlayers
 ```
+
+### Class Loadouts
+
+Classes can define a **loadout** -- a list of items automatically granted to characters. Configure when the loadout is applied using `LoadoutMode`:
+
+- **`OnCreate`** (default) -- items given once when the character is first created.
+- **`OnLoad`** -- items given every time the character loads (including creation).
+
+```csharp
+var officer = TypeLibrary.Create<ClassDefinition>();
+officer.UniqueId = "officer";
+officer.Name = "Officer";
+officer.FactionId = "police";
+officer.LoadoutMode = LoadoutMode.OnCreate;
+officer.Loadout = new List<LoadoutEntry>
+{
+    new LoadoutEntry { ItemDefinitionId = "weapon_pistol", Count = 1 },
+    new LoadoutEntry { ItemDefinitionId = "ammo_9mm", Count = 2 },
+    new LoadoutEntry { ItemDefinitionId = "outfit_police", Count = 1 }
+};
+FactionManager.RegisterClass( officer );
+```
+
+With asset files, configure the `Loadout` and `LoadoutMode` properties in the `.class` asset editor.
+
+**Hooks:**
+
+- `ICanApplyLoadoutListener` -- return false to block a loadout from being applied.
+- `ILoadoutAppliedListener` -- fired after loadout items are granted.
+
+```csharp
+public interface ICanApplyLoadoutListener
+{
+    bool CanApplyLoadout( HexPlayerComponent player, HexCharacter character, ClassDefinition classDef );
+}
+
+public interface ILoadoutAppliedListener
+{
+    void OnLoadoutApplied( HexPlayerComponent player, HexCharacter character, List<ItemInstance> items );
+}
+```

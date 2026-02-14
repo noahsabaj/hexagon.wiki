@@ -153,7 +153,45 @@ public interface IDoorUsedListener
 
 public interface IDoorOwnerChangedListener
 {
-    void OnDoorOwnerChanged( DoorComponent door, string oldOwner, string newOwner );
+    void OnDoorOwnerChanged( DoorComponent door, string oldOwnerId, string newOwnerId, bool isFaction );
+}
+
+public interface IDoorDamagedListener
+{
+    void OnDoorDamaged( HexPlayerComponent attacker, DoorComponent door, float damage, int remainingHealth );
+}
+
+public interface IDoorBreachedListener
+{
+    void OnDoorBreached( HexPlayerComponent attacker, DoorComponent door );
+}
+
+public interface ICanKickDoorListener
+{
+    bool CanKickDoor( HexPlayerComponent player, DoorComponent door );
+}
+```
+
+#### Items
+
+```csharp
+public interface IItemConsumedListener
+{
+    void OnItemConsumed( HexPlayerComponent player, ItemInstance item );
+}
+```
+
+#### Loadouts
+
+```csharp
+public interface ICanApplyLoadoutListener
+{
+    bool CanApplyLoadout( HexPlayerComponent player, HexCharacter character, ClassDefinition classDef );
+}
+
+public interface ILoadoutAppliedListener
+{
+    void OnLoadoutApplied( HexPlayerComponent player, HexCharacter character, List<ItemInstance> items );
 }
 ```
 

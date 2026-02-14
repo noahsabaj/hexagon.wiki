@@ -21,6 +21,42 @@ A player can use a door if any of the following are true (checked in order):
 
 **Hooks:** `ICanUseDoorListener`, `IDoorUsedListener`, `IDoorOwnerChangedListener`.
 
+##### Door Breach System
+
+Doors support lock breaching via damage (shootlock) and kicking. When a locked door's `LockHealth` reaches 0, the lock breaks and the door swings open.
+
+**Shootlock:** `DoorComponent` implements `Component.IDamageable`. Any damage source (bullets, explosions) reduces lock health when the door is locked and `door.breachable` is enabled.
+
+**Kicking:** Call `DoorComponent.TryKick(player)` to start a timed kick action. The framework handles the action bar and damage. Schema decides how to trigger it (keybind, alt-use, command, etc.).
+
+```csharp
+// In a command or keybind handler:
+var door = trace.GameObject?.GetComponent<DoorComponent>();
+if ( door != null )
+    door.TryKick( player );
+
+// Repair a breached lock:
+door.RepairLock(); // Resets health to max and re-locks
+```
+
+**Breach config:**
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `door.breachable` | bool | true | Enable shootlock globally. |
+| `door.lockHealth` | int | 100 | Default lock HP. |
+| `door.kickEnabled` | bool | true | Enable door kicking. |
+| `door.kickDamage` | int | 34 | Damage per kick (3 kicks to breach at default). |
+| `door.kickTime` | float | 3.0 | Kick action duration in seconds. |
+
+Per-door lock health is persisted in `DoorData.LockHealth` and `DoorData.MaxLockHealth`. Set to -1 to use config defaults.
+
+**Breach hooks:**
+
+- `IDoorDamagedListener` -- fired when a lock takes damage.
+- `IDoorBreachedListener` -- fired when a lock breaks.
+- `ICanKickDoorListener` -- return false to prevent kicking.
+
 #### StorageComponent
 
 World containers with grid inventories. Place this component on a prop in your scene.

@@ -12,6 +12,8 @@ string Description { get; set; }
 [Property] Model ClassModel { get; set; }
 [Property] int MaxPlayers { get; set; }
 [Property] int Order { get; set; }
+[Property] List<LoadoutEntry> Loadout { get; set; }
+[Property] LoadoutMode LoadoutMode { get; set; }
 ```
 
 | Member | Description |
@@ -23,6 +25,26 @@ string Description { get; set; }
 | `ClassModel` | Override model when this class is active. Empty = use faction default. |
 | `MaxPlayers` | Maximum active players in this class (0 = unlimited). |
 | `Order` | Sort order within the faction. Lower = appears first. |
+| `Loadout` | Items to grant when a character selects this class. |
+| `LoadoutMode` | When to apply the loadout: OnCreate (once) or OnLoad (every time the character loads). |
+
+### LoadoutEntry
+
+A single item entry in a class loadout.
+
+```csharp
+[Property] string ItemDefinitionId { get; set; }
+[Property] int Count { get; set; }
+```
+
+| Member | Description |
+|--------|-------------|
+| `ItemDefinitionId` | The UniqueId of the ItemDefinition to grant. |
+| `Count` | How many of this item to grant. |
+
+### LoadoutMode (enum)
+
+Controls when a class loadout is applied to characters.
 
 ### FactionDefinition : GameResource
 
@@ -89,5 +111,17 @@ static bool CanJoinClass( string classId )
 | `CanJoinFaction` | Check if a faction has room for another player. |
 | `GetClassPlayerCount` | Check how many active players are in a class. |
 | `CanJoinClass` | Check if a class has room for another player. |
+
+### LoadoutManager (static)
+
+Manages class-based loadout distribution. When a character is created or loaded, the loadout system checks their class for configured items and grants them.
+
+```csharp
+static void ApplyLoadout( HexPlayerComponent player, Characters.HexCharacter character )
+```
+
+| Member | Description |
+|--------|-------------|
+| `ApplyLoadout` | Apply the loadout for a character's class. Creates items and adds them to the character's main inventory. |
 
 ---

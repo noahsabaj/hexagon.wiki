@@ -68,3 +68,8 @@ HexConfig.Add( "gameplay.walkSpeed", 200f, "Walk speed", "Gameplay",
 | `notification.maxVisible` | 5 | Max simultaneous toast notifications. |
 | `crosshair.enabled` | true | Show crosshair on screen. |
 | `crosshair.hideWhenLowered` | true | Hide crosshair when weapon is lowered. |
+| `door.breachable` | true | Enable shootlock (lock damage) globally. |
+| `door.lockHealth` | 100 | Default lock HP for breachable doors. |
+| `door.kickEnabled` | true | Enable door kicking globally. |
+| `door.kickDamage` | 34 | Damage per kick (3 kicks to breach at default). |
+| `door.kickTime` | 3.0 | Kick action duration in seconds. |
