@@ -4,27 +4,39 @@
 
 A **schema** is a separate s&box Game project that references the Hexagon library to create a specific RP gamemode. Hexagon provides the underlying systems; your schema defines the content, rules, and flavor of your server.
 
+## Quick Start
+
+Add `HexagonFramework` to any GameObject in your scene. That's it -- one component, everything auto-initializes.
+
+```
+Scene
+  +-- HexagonFramework (Component)
+  +-- Main Camera
+  +-- Directional Light
+  +-- Map
+```
+
+Then define your character data, factions, items, and plugins. See **[[Getting Started|Schema-Guide]]** for the full walkthrough.
+
 ## Schema Developer Guide
 
-Start here if you're building a schema.
-
-- [[Getting Started|Schema-Guide]]
-- [[Characters|Characters]]
-- [[Factions & Classes|Factions-and-Classes]]
-- [[Items|Items]]
-- [[Inventory|Inventory]]
-- [[Plugins|Plugins]]
-- [[Chat|Chat]]
-- [[Commands|Commands]]
-- [[Permissions|Permissions]]
-- [[Currency|Currency]]
-- [[Attributes|Attributes]]
-- [[World Interaction|World-Interaction]]
-- [[UI Customization|UI-Customization]]
-- [[Configuration|Configuration]]
-- [[Events & Hooks|Events-and-Hooks]]
-- [[Logging|Logging]]
-- [[Complete Example|Complete-Example]]
+- **[[Getting Started|Schema-Guide]]** -- Project setup, scene configuration, your first schema
+- **[[Characters|Characters]]** -- Multi-character system with custom [CharVar] data fields
+- **[[Factions & Classes|Factions-and-Classes]]** -- Data-driven faction/class definitions as GameResource assets
+- **[[Items|Items]]** -- Item definitions (weapons, bags, outfits, ammo, currency) with virtual methods
+- **[[Inventory|Inventory]]** -- Grid-based inventory with drag-drop and container nesting
+- **[[Plugins|Plugins]]** -- Extend the framework with [HexPlugin] classes or s&box addon packages
+- **[[Chat|Chat]]** -- Pluggable chat classes (IC, OOC, whisper, yell, /me, /it, /roll)
+- **[[Commands|Commands]]** -- Typed argument parsing with permission checks
+- **[[Permissions|Permissions]]** -- Flag-based character permissions with extensible hooks
+- **[[Currency|Currency]]** -- Configurable money system with physical currency items
+- **[[Attributes|Attributes]]** -- Character stats with boost/debuff system
+- **[[World Interaction|World-Interaction]]** -- Doors, storage containers, vendors (IPressable interface)
+- **[[UI Customization|UI-Customization]]** -- Override default panels or add your own
+- **[[Configuration|Configuration]]** -- Server-side config options
+- **[[Events & Hooks|Events-and-Hooks]]** -- Fire, permission-gate, and value-reduce event patterns
+- **[[Logging|Logging]]** -- Date-partitioned server logs for admin review
+- **[[Complete Example|Complete-Example]]** -- Full HL2RP-style schema reference
 
 ## API Reference
 
