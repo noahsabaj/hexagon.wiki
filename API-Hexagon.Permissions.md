@@ -27,4 +27,12 @@ static bool HasPermission( HexPlayerComponent player, string requirement )
 | `GetAllFlags` | Get all registered flags. |
 | `HasPermission` | Check if a player has permission for a given requirement. If requirement is 1-2 characters and all are registered flags, checks character flags directly. Otherwise fires IPermissionCheckListener for schema-defined permissions. The 's' (Super Admin) flag bypasses all checks. |
 
+### IHexPermissionEvent (interface) : ISceneEvent<IHexPermissionEvent>
+
+Schema-defined permission check events beyond simple flags.
+
+```csharp
+bool OnPermissionCheck( HexPlayerComponent player, string permission )
+```
+
 ---

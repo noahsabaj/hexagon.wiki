@@ -74,4 +74,12 @@ static void InitializeCharacter( HexCharacter character )
 | `GetBoosts` | Get all active (non-expired) boosts for a character. |
 | `InitializeCharacter` | Initialize all registered attributes on a character with their start values. Call this when a character is first created. |
 
+### IHexAttributeEvent (interface) : ISceneEvent<IHexAttributeEvent>
+
+Character attribute value change events.
+
+```csharp
+void OnAttributeChanged( HexCharacter character, string attributeId, float oldValue, float newValue )
+```
+
 ---

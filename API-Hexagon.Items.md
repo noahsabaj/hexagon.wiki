@@ -138,4 +138,12 @@ static List<string> GetCategories()
 | `GetDefinitionsByCategory` | Get all definitions in a specific category. |
 | `GetCategories` | Get all item categories. |
 
+### IHexItemEvent (interface) : ISceneEvent<IHexItemEvent>
+
+Item lifecycle events — consumption, etc.
+
+```csharp
+void OnItemConsumed( HexPlayerComponent player, ItemInstance item )
+```
+
 ---

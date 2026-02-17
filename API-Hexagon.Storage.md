@@ -28,4 +28,14 @@ void Blur( Component.IPressable.Event e )
 | `Release` |  |
 | `Blur` |  |
 
+### IHexStorageEvent (interface) : ISceneEvent<IHexStorageEvent>
+
+Storage container open/close permission and events.
+
+```csharp
+bool CanOpenStorage( HexPlayerComponent player, StorageComponent storage )
+void OnStorageOpened( HexPlayerComponent player, StorageComponent storage )
+void OnStorageClosed( HexPlayerComponent player, StorageComponent storage )
+```
+
 ---

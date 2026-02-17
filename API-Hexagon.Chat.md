@@ -168,7 +168,7 @@ static void SendDirectMessage( HexPlayerComponent sender, Connection target, ICh
 
 ### HexChatComponent (sealed) : Component
 
-Network bridge for the chat system. Singleton component that lives on the HexagonFramework GameObject. Provides RPCs for sending and receiving chat messages. Color is passed as 3 floats (r, g, b) for RPC safety.
+Network bridge for the chat system. Singleton component that lives on the Hexagon Services GameObject. Provides RPCs for sending and receiving chat messages. Color is passed as 3 floats (r, g, b) for RPC safety.
 
 ```csharp
 static HexChatComponent Instance { get; set; }
@@ -205,5 +205,16 @@ string Format( HexPlayerComponent speaker, string message )
 | `CanHear` | Check if a listener can hear a message from this speaker. Called per-recipient after range filtering. |
 | `CanSay` | Check if a speaker is allowed to send a message in this chat class. Return false to block (e.g. rate limits, permissions). |
 | `Format` | Format the message for display (e.g. '{Name} says "{message}"'). |
+
+### IHexChatEvent (interface) : ISceneEvent<IHexChatEvent>
+
+Chat message events — permission, server-side dispatch, client-side receipt, focus.
+
+```csharp
+bool CanSendChatMessage( HexPlayerComponent sender, IChatClass chatClass, string message )
+void OnChatMessage( HexPlayerComponent sender, IChatClass chatClass, string rawMessage, string formattedMessage )
+void OnChatMessageReceived( string senderName, string chatClassName, string formattedMessage, Color color )
+void OnChatFocusRequested()
+```
 
 ---

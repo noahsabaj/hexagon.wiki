@@ -36,4 +36,12 @@ static List<LogEntry> GetLogsForPlayer( DateTime date, ulong steamId )
 | `GetLogs` | Get all log entries for a specific date and type. |
 | `GetLogsForPlayer` | Get all log entries for a specific date and player. |
 
+### IHexLogEvent (interface) : ISceneEvent<IHexLogEvent>
+
+Real-time log entry events.
+
+```csharp
+void OnLog( LogEntry entry )
+```
+
 ---

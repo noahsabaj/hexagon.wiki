@@ -62,20 +62,28 @@ List<VendorItem> Items { get; set; }
 
 ### VendorManager (static)
 
-Manages vendor registration, persistence, and buy/sell operations. VendorComponents register/unregister themselves on enable/disable.
+Manages vendor registration, buy/sell operations, and lookup. VendorComponents register/unregister themselves on enable/disable. Persistence is handled directly by each VendorComponent via DatabaseManager.
 
 ```csharp
 static VendorComponent GetVendor( string vendorId )
 static IReadOnlyDictionary<string, VendorComponent> GetAllVendors()
-static void SaveVendor( VendorData data )
-static VendorData LoadVendor( string vendorId )
 ```
 
 | Member | Description |
 |--------|-------------|
 | `GetVendor` | Get a vendor component by its ID. |
 | `GetAllVendors` | Get all registered vendors. |
-| `SaveVendor` | Save vendor data to the database. |
-| `LoadVendor` | Load vendor data from the database. |
+
+### IHexVendorEvent (interface) : ISceneEvent<IHexVendorEvent>
+
+Vendor buy/sell permission, transaction, and interaction events.
+
+```csharp
+bool CanBuyItem( HexPlayerComponent player, VendorComponent vendor, VendorItem item )
+bool CanSellItem( HexPlayerComponent player, VendorComponent vendor, VendorItem item, ItemInstance instance )
+void OnItemBought( HexPlayerComponent player, VendorComponent vendor, VendorItem item, ItemInstance instance )
+void OnItemSold( HexPlayerComponent player, VendorComponent vendor, VendorItem item )
+void OnVendorOpened( HexPlayerComponent player, VendorComponent vendor )
+```
 
 ---

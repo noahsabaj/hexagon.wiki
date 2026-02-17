@@ -124,4 +124,13 @@ static void ApplyLoadout( HexPlayerComponent player, Characters.HexCharacter cha
 |--------|-------------|
 | `ApplyLoadout` | Apply the loadout for a character's class. Creates items and adds them to the character's main inventory. |
 
+### IHexLoadoutEvent (interface) : ISceneEvent<IHexLoadoutEvent>
+
+Class loadout application permission and notification events.
+
+```csharp
+bool CanApplyLoadout( HexPlayerComponent player, Characters.HexCharacter character, ClassDefinition classDef )
+void OnLoadoutApplied( HexPlayerComponent player, Characters.HexCharacter character, List<Items.ItemInstance> items )
+```
+
 ---

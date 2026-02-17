@@ -80,24 +80,29 @@ bool HasOwner
 
 ### DoorManager (static)
 
-Manages door registration, persistence, and lookup. DoorComponents register/unregister themselves on enable/disable.
+Manages door registration and lookup. DoorComponents register/unregister themselves on enable/disable. Persistence is handled directly by each DoorComponent via DatabaseManager.
 
 ```csharp
 static DoorComponent GetDoor( string doorId )
 static IReadOnlyDictionary<string, DoorComponent> GetAllDoors()
-static void SaveDoor( DoorData data )
-static DoorData LoadDoor( string doorId )
-static void DeleteDoor( string doorId )
-static void SaveAll()
 ```
 
 | Member | Description |
 |--------|-------------|
 | `GetDoor` | Get a door component by its ID. |
 | `GetAllDoors` | Get all registered doors. |
-| `SaveDoor` | Save door data to the database. |
-| `LoadDoor` | Load door data from the database. |
-| `DeleteDoor` | Delete door data from the database. |
-| `SaveAll` | Save all registered doors to the database. |
+
+### IHexDoorEvent (interface) : ISceneEvent<IHexDoorEvent>
+
+Door interaction, damage, and ownership events.
+
+```csharp
+bool CanUseDoor( HexPlayerComponent player, DoorComponent door )
+void OnDoorUsed( HexPlayerComponent player, DoorComponent door )
+void OnDoorOwnerChanged( DoorComponent door, string oldOwnerId, string newOwnerId, bool isFaction )
+void OnDoorDamaged( HexPlayerComponent attacker, DoorComponent door, float damage, int remainingHealth )
+void OnDoorBreached( HexPlayerComponent attacker, DoorComponent door )
+bool CanKickDoor( HexPlayerComponent player, DoorComponent door )
+```
 
 ---

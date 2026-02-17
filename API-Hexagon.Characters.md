@@ -1,8 +1,32 @@
 # Hexagon.Characters
 
+### CharacterCrudComponent (sealed) : Component
+
+Handles character CRUD RPCs (list, create, load, delete). Satellite component on the player GameObject alongside HexPlayerComponent.
+
+```csharp
+List<CharacterListEntry> ClientCharacterList { get; set; }
+event Action OnCharacterListReceived
+event Action<bool, string
+[Rpc.Host] void RequestCharacterList()
+[Rpc.Host] void RequestLoadCharacter( string characterId )
+[Rpc.Host] void RequestCreateCharacter( string json )
+[Rpc.Host] void RequestDeleteCharacter( string characterId )
+```
+
+| Member | Description |
+|--------|-------------|
+| `ClientCharacterList` | Client-side character list received from the server. |
+| `OnCharacterListReceived` | Fired on the client when the character list is received from the server. |
+| `string` | Fired on the client when a character creation result is received. |
+| `RequestCharacterList` | Client requests their character list from the server. |
+| `RequestLoadCharacter` | Client requests to load a specific character. |
+| `RequestCreateCharacter` | Client requests to create a new character from JSON data. |
+| `RequestDeleteCharacter` | Client requests to delete a character. |
+
 ### CharacterManager (static)
 
-Manages character CRUD operations, auto-save, and CharVar metadata discovery. Initialized by HexagonFramework on startup.
+Manages character CRUD operations and CharVar metadata discovery. Initialized by HexagonSystem on startup. Auto-save is handled by <see cref="Persistence.AutoSaveSystem"/>.
 
 ```csharp
 static IReadOnlyDictionary<string, CharVarInfo> CharVars
@@ -167,41 +191,9 @@ object GetValue( HexCharacterData data )
 void SetValue( HexCharacterData data, object value )
 ```
 
-### HexGameManager (sealed) : Component, Component.INetworkListener
+### HexModelHandler (sealed) : Component, IHexCharacterEvent
 
-Handles player connections and spawning. Auto-added to HexagonFramework. When a player connects: 1. Creates a bare networked GameObject with HexPlayerComponent (no body yet) 2. Loads their character list and shows CharacterSelect UI 3. After character selection, builds the full player body (PlayerController, model, etc.) The player has no physical presence until they select a character.
-
-```csharp
-[Property] GameObject PlayerPrefab { get; set; }
-[Property] Vector3 SpawnPosition { get; set; }
-readonly Dictionary<ulong, HexPlayerComponent> Players
-static HexPlayerComponent GetPlayer( ulong steamId )
-static HexPlayerComponent GetPlayer( Connection connection )
-void OnActive( Connection connection )
-void OnDisconnected( Connection connection )
-```
-
-| Member | Description |
-|--------|-------------|
-| `PlayerPrefab` | Optional prefab to spawn for each player when their character loads. If null, a default first-person player is built (PlayerController, citizen model, Dresser). |
-| `SpawnPosition` | World position to spawn players at. Override via IPlayerSpawnListener. |
-| `Players` | All currently connected players. |
-| `GetPlayer` | Get a player component by Steam ID. |
-| `GetPlayer` | Get a player component by Connection. |
-| `OnActive` |  |
-| `OnDisconnected` |  |
-
-### HexModelHandler (sealed) : Component, ICharacterLoadedListener
-
-Listens for character load events and applies character model/speeds to the player. Added to the HexagonFramework GameObject during initialization.
-
-```csharp
-void OnCharacterLoaded( HexPlayerComponent player, HexCharacter character )
-```
-
-| Member | Description |
-|--------|-------------|
-| `OnCharacterLoaded` | When a character loads, build the player body (if needed) and apply model/speeds. |
+Listens for character load events and applies character model/speeds to the player. Added to the Hexagon Services GameObject during initialization. Potential optimization: This could be converted to a per-player satellite component placed on each player's GameObject, using PostToGameObject() to only receive events for its own player. However, the current scene-wide listener approach works correctly and the overhead is negligible since only one instance processes the event for the correct player via the player parameter. The conversion would also require changing the IHexCharacterEvent broadcast mechanism in CharacterManager, which affects all other listeners (HexUIManager, RecognitionManager, etc.).
 
 ### CharacterListEntry
 
@@ -218,7 +210,7 @@ DateTime LastPlayed { get; set; }
 
 ### HexPlayerComponent (sealed) : Component
 
-Component attached to each player's GameObject. Holds the networked character data that other players need to see, plus a server-side reference to the full HexCharacter. Public data ([Sync]): visible to all players (name, model, faction). Private data: synced only to the owner via RPC when it changes.
+Core player component. Holds networked character identity data visible to all players, plus server-side references to the full character and connection. Satellite components handle specific subsystems: <list type="bullet"> <item><see cref="CharacterCrudComponent"/> — character list/create/load/delete RPCs</item> <item><see cref="Interaction.ActionBarPlayerComponent"/> — action bar client state</item> <item><see cref="RecognitionPlayerComponent"/> — recognition client state</item> <item><see cref="IntroducePlayerComponent"/> — introduce mechanic RPC</item> <item><see cref="UI.NotificationPlayerComponent"/> — notification RPC</item> </list>
 
 ```csharp
 [Sync] ulong SteamId { get; set; }
@@ -233,20 +225,7 @@ Component attached to each player's GameObject. Holds the networked character da
 [Sync] bool IsDead { get; set; }
 HexCharacter Character { get; set; }
 Connection Connection { get; set; }
-List<CharacterListEntry> ClientCharacterList { get; set; }
-event Action OnCharacterListReceived
-event Action<bool, string
-float ActionStartTime { get; set; }
-float ActionEndTime { get; set; }
-string ActionText { get; set; }
-event Action OnActionBarChanged
-[Rpc.Host] void RequestCharacterList()
-[Rpc.Host] void RequestLoadCharacter( string characterId )
-[Rpc.Host] void RequestCreateCharacter( string json )
-[Rpc.Host] void RequestDeleteCharacter( string characterId )
 T GetPrivateVar<T>( string name, T defaultValue )
-bool DoesRecognizeLocal( HexPlayerComponent target )
-[Rpc.Host] void RequestIntroduce( int level )
 ```
 
 | Member | Description |
@@ -263,20 +242,7 @@ bool DoesRecognizeLocal( HexPlayerComponent target )
 | `IsDead` |  |
 | `Character` | The active character for this player. Only valid on the server. |
 | `Connection` | The network connection for this player. |
-| `ClientCharacterList` | Client-side character list received from the server. |
-| `OnCharacterListReceived` | Fired on the client when the character list is received from the server. |
-| `string` | Fired on the client when a character creation result is received. |
-| `ActionStartTime` | Client-side: start time of the current action bar. |
-| `ActionEndTime` | Client-side: end time of the current action bar. |
-| `ActionText` | Client-side: text label for the current action bar. |
-| `OnActionBarChanged` | Client-side: fired when action bar state changes. |
-| `RequestCharacterList` | Client requests their character list from the server. |
-| `RequestLoadCharacter` | Client requests to load a specific character. |
-| `RequestCreateCharacter` | Client requests to create a new character from JSON data. |
-| `RequestDeleteCharacter` | Client requests to delete a character. |
 | `GetPrivateVar` | Client-side: get a private CharVar value that was synced from the server. |
-| `DoesRecognizeLocal` | Client-side: check if this player recognizes a target player. |
-| `RequestIntroduce` | Client requests to introduce themselves. Level: 0=look-at, 1=whisper, 2=talk, 3=yell. |
 
 ### HexPlayerSetup (static)
 
@@ -295,6 +261,18 @@ static void ApplyCharacterToPlayer( HexPlayerComponent player, HexCharacter char
 | `StripPlayerBody` | Strip the player body back to a bare networked object. Removes PlayerController, WeaponRaise, and all child objects (Body, etc.). |
 | `BuildDefaultPlayer` | Configure a bare GameObject as a fully functional first-person player. Adds PlayerController, SkinnedModelRenderer (citizen), and Dresser. |
 | `ApplyCharacterToPlayer` | Apply character-specific data to an existing player (model, speeds). Called when a character loads or changes. |
+
+### IntroducePlayerComponent (sealed) : Component
+
+Handles the introduce mechanic RPC. Satellite component on the player GameObject alongside HexPlayerComponent.
+
+```csharp
+[Rpc.Host] void RequestIntroduce( int level )
+```
+
+| Member | Description |
+|--------|-------------|
+| `RequestIntroduce` | Client requests to introduce themselves. Level: 0=look-at, 1=whisper, 2=talk, 3=yell. |
 
 ### RecognitionManager (static)
 
@@ -319,5 +297,40 @@ static string FormatForListener( HexPlayerComponent observer, HexPlayerComponent
 | `GetDisplayName` | Server-side: get the display name for a target as seen by an observer. Returns "Unknown" if not recognized. |
 | `GetDisplayNameForChat` | Server-side: get a chat-friendly display name with truncated description for unknowns. |
 | `FormatForListener` | Server-side: format a pre-formatted message replacing the speaker's real name with the recognition-aware name for a specific listener. |
+
+### RecognitionPlayerComponent (sealed) : Component
+
+Client-side character recognition state. Satellite component on the player GameObject alongside HexPlayerComponent.
+
+```csharp
+bool DoesRecognizeLocal( HexPlayerComponent target )
+```
+
+| Member | Description |
+|--------|-------------|
+| `DoesRecognizeLocal` | Client-side: check if this player recognizes a target player. |
+
+### IHexCharacterEvent (interface) : ISceneEvent<IHexCharacterEvent>
+
+Character lifecycle events — creation, loading, unloading, recognition.
+
+```csharp
+void OnCharacterLoaded( HexPlayerComponent player, HexCharacter character )
+void OnCharacterUnloaded( HexPlayerComponent player, HexCharacter character )
+void OnCharacterCreated( HexPlayerComponent player, HexCharacter character )
+bool CanCharacterCreate( HexPlayerComponent player, HexCharacterData data )
+bool CanRecognize( HexCharacter observer, HexCharacter target )
+void OnCharacterRecognized( HexPlayerComponent introducer, HexPlayerComponent recognizer )
+```
+
+### IHexPlayerEvent (interface) : ISceneEvent<IHexPlayerEvent>
+
+Player connection lifecycle events.
+
+```csharp
+void OnPlayerConnected( HexPlayerComponent player, Connection connection )
+void OnPlayerDisconnected( HexPlayerComponent player, Connection connection )
+Vector3 GetSpawnPosition( Connection connection, Vector3 currentPosition )
+```
 
 ---

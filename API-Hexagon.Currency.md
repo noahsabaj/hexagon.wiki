@@ -22,4 +22,13 @@ static bool CanAfford( HexCharacter character, int amount )
 | `SetMoney` | Set a character's money to an exact amount. |
 | `CanAfford` | Check if a character can afford a given amount. |
 
+### IHexCurrencyEvent (interface) : ISceneEvent<IHexCurrencyEvent>
+
+Currency/money permission and change events.
+
+```csharp
+bool CanMoneyChange( HexCharacter character, int oldAmount, int newAmount, string reason )
+void OnMoneyChanged( HexCharacter character, int oldAmount, int newAmount, string reason )
+```
+
 ---

@@ -1,5 +1,9 @@
 # Hexagon.Persistence
 
+### AutoSaveSystem (sealed) : GameObjectSystem<AutoSaveSystem>
+
+Periodically auto-saves all dirty characters and inventories. Replaces the manual tick that was previously in CharacterManager.Update(). The save interval is read from config: "framework.saveInterval" (default 300 seconds).
+
 ### DatabaseManager (static)
 
 JSON-based persistence layer using s&box's FileSystem.Data. Documents are organized into collections (directories) and identified by string keys. All data is cached in memory for fast reads, with writes going to disk. Structure on disk: hexagon/{collection}/{key}.json

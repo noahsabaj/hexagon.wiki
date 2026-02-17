@@ -4,7 +4,7 @@
 
 UI state machine states.
 
-### HexUIManager (sealed) : Component, ICharacterLoadedListener, ICharacterUnloadedListener
+### HexUIManager (sealed) : Component, IHexCharacterEvent
 
 Central UI coordinator. Manages panel visibility, input dispatch, cursor state, and the UI state machine. Lives on the ScreenPanel GameObject. Schema devs can replace individual panels by disabling the defaults and adding their own IHexPanel implementations. HexUIManager discovers panels via Scene.GetAll&lt;IHexPanel&gt;().
 
@@ -17,8 +17,6 @@ void OpenPanel( string name )
 void ClosePanel( string name )
 void TogglePanel( string name )
 void CloseTopmostPanel()
-void OnCharacterLoaded( HexPlayerComponent player, HexCharacter character )
-void OnCharacterUnloaded( HexPlayerComponent player, HexCharacter character )
 static HexPlayerComponent GetLocalPlayer()
 ```
 
@@ -32,8 +30,6 @@ static HexPlayerComponent GetLocalPlayer()
 | `ClosePanel` | Close a panel by name. |
 | `TogglePanel` | Toggle a panel open/closed by name. |
 | `CloseTopmostPanel` | Close the topmost open overlay panel. |
-| `OnCharacterLoaded` |  |
-| `OnCharacterUnloaded` |  |
 | `GetLocalPlayer` | Get the local player's HexPlayerComponent. |
 
 ### HexUISetup (static)
@@ -85,5 +81,18 @@ static void SendAll( string message, float duration )
 | `Send` | Send a notification to a specific player with a custom duration in seconds. |
 | `SendAll` | Send a notification to all connected players with the default duration. |
 | `SendAll` | Send a notification to all connected players with a custom duration. |
+
+### NotificationPlayerComponent (sealed) : Component
+
+Receives toast notifications from the server. Satellite component on the player GameObject alongside HexPlayerComponent.
+
+### IHexUIEvent (interface) : ISceneEvent<IHexUIEvent>
+
+UI notification and death screen events.
+
+```csharp
+void OnNotificationReceived( string message, float duration )
+void OnRespawnRequested( HexPlayerComponent player )
+```
 
 ---

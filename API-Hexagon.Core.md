@@ -12,35 +12,39 @@ static T GetValue<T>( Dictionary<string, object> dict, string key, T defaultValu
 |--------|-------------|
 | `GetValue` | Get a typed value from a dictionary with safe type conversion. Returns defaultValue if the key is missing, the dict is null, or conversion fails. |
 
-### HexagonFramework (sealed) : Component
+### HexagonConfigComponent (sealed) : Component
 
-The core bootstrap component for the Hexagon roleplay framework. Attach this to a persistent GameObject in your scene to initialize all systems.
+Scene-placed configuration for the Hexagon framework. Place this on a GameObject in your scene to configure spawn and player settings. Read by <see cref="HexagonSystem"/> during initialization and player connection.
 
 ```csharp
-static HexagonFramework Instance { get; set; }
+[Property] GameObject PlayerPrefab { get; set; }
+[Property] Vector3 SpawnPosition { get; set; }
+```
+
+| Member | Description |
+|--------|-------------|
+| `PlayerPrefab` | Optional prefab to spawn for each player when their character loads. If null, a default first-person player is built (PlayerController, citizen model, Dresser). |
+| `SpawnPosition` | World position to spawn players at. Can be further modified via <see cref="IHexPlayerEvent.GetSpawnPosition"/>. |
+
+### HexagonSystem (sealed) : GameObjectSystem<HexagonSystem>, Component.INetworkListener, ISceneStartup
+
+Core Hexagon framework system. Initializes all subsystems on scene startup and manages player connections/disconnections. This is a GameObjectSystem (scene-level singleton), following the walker pattern. Place a <see cref="HexagonConfigComponent"/> in your scene to configure spawn settings.
+
+```csharp
 static bool IsInitialized { get; set; }
+readonly Dictionary<ulong, HexPlayerComponent> Players
+static HexPlayerComponent GetPlayer( ulong steamId )
+static HexPlayerComponent GetPlayer( Connection connection )
+override void Dispose()
 ```
 
 | Member | Description |
 |--------|-------------|
-| `Instance` |  |
 | `IsInitialized` | Whether the framework has finished initialization. |
-
-### HexEvents (static)
-
-Central event system for Hexagon. Provides two mechanisms: 1. Interface-based: Components implement listener interfaces and are auto-discovered via Scene. 2. Static events: Non-Component code subscribes to Action delegates.
-
-```csharp
-static void Fire<T>( Action<T> action )
-static bool CanAll<T>( Func<T, bool> check )
-static T Reduce<TListener, T>( T initial, Func<TListener, T, T> reducer )
-```
-
-| Member | Description |
-|--------|-------------|
-| `Fire` | Fires an event to all Components in the scene that implement interface T. |
-| `CanAll` | Fires a Can-style permission hook. All listeners must return true for the action to proceed. If any listener returns false, the action is blocked. |
-| `Reduce` | Fires a hook that collects a value, passing it through each listener in sequence. Each listener can modify the value before passing it to the next. |
+| `Players` | All currently connected players keyed by Steam ID. |
+| `GetPlayer` | Get a player component by Steam ID. |
+| `GetPlayer` | Get a player component by Connection. |
+| `Dispose` |  |
 
 ### IHexPlugin (interface)
 
@@ -103,5 +107,28 @@ Utility for IPressable implementations.
 ### RpcHelper (static)
 
 Utility for resolving the calling player in RPC handlers. Eliminates repeated caller validation boilerplate.
+
+### SceneEventExtensions (static)
+
+Extension methods providing CanAll and Reduce semantics on top of ISceneEvent. These patterns are not built into s&box but are essential for permission hooks and value-folding scenarios in the Hexagon framework.
+
+```csharp
+static bool CanAll<T>( Func<T, bool> check )
+static T Reduce<TListener, T>( T initial, Func<TListener, T, T> reducer )
+```
+
+| Member | Description |
+|--------|-------------|
+| `CanAll` | Permission-gate: fires a check on all listeners in the scene. All must return true for the action to proceed. If any listener returns false, the action is blocked. |
+| `Reduce` | Value-fold: passes a value through each listener in sequence, allowing each to modify it before passing to the next. |
+
+### IHexFrameworkEvent (interface) : ISceneEvent<IHexFrameworkEvent>
+
+Framework lifecycle events.
+
+```csharp
+void OnFrameworkInit()
+void OnFrameworkShutdown()
+```
 
 ---

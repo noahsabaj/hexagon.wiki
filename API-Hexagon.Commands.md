@@ -100,4 +100,12 @@ Func<HexPlayerComponent, CommandContext, string> OnRun { get; set; }
 | `Arguments` | Argument definitions for this command. |
 | `OnRun` | Handler called when the command is executed. Parameters: (caller, context). Return a string message to send back to the caller. |
 
+### IHexCommandEvent (interface) : ISceneEvent<IHexCommandEvent>
+
+Command execution permission events.
+
+```csharp
+bool CanRunCommand( HexPlayerComponent player, HexCommand command )
+```
+
 ---

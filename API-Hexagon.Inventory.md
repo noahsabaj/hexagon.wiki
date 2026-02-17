@@ -90,7 +90,7 @@ int SellPrice { get; set; }
 
 ### HexInventoryComponent (sealed) : Component
 
-Singleton network bridge for the inventory system. Lives on the HexagonFramework GameObject. Server-side: flushes dirty inventories to receivers via RPCs. Client-side: caches inventory snapshots for UI consumption. Also handles item action RPCs (move, transfer, drop, use) and vendor buy/sell RPCs.
+Singleton network bridge for the inventory system. Lives on the Hexagon Services GameObject. Server-side: flushes dirty inventories to receivers via RPCs. Client-side: caches inventory snapshots for UI consumption. Also handles item action RPCs (move, transfer, drop, use) and vendor buy/sell RPCs.
 
 ```csharp
 static HexInventoryComponent Instance { get; set; }
@@ -155,5 +155,16 @@ static void Unload( string inventoryId )
 | `Delete` | Delete an inventory and all its items. |
 | `SaveAll` | Save all dirty inventories and their items. |
 | `Unload` | Unload an inventory from memory (e.g. when a character disconnects). Saves first. |
+
+### IHexInventoryEvent (interface) : ISceneEvent<IHexInventoryEvent>
+
+Client-side inventory update/removal and vendor catalog events.
+
+```csharp
+void OnInventoryUpdated( string inventoryId )
+void OnInventoryRemoved( string inventoryId )
+void OnVendorCatalogReceived( string vendorId, string vendorName, List<VendorCatalogEntry> items )
+void OnVendorResult( bool success, string message )
+```
 
 ---
