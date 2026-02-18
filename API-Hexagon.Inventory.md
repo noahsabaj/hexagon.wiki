@@ -99,9 +99,9 @@ InventorySnapshot GetClientInventory( string id )
 List<VendorCatalogEntry> CurrentVendorCatalog { get; set; }
 string CurrentVendorId { get; set; }
 string CurrentVendorName { get; set; }
-void ReceiveInventorySnapshot( string json )
+void ReceiveInventorySnapshot( InventorySnapshot snapshot )
 void ReceiveInventoryRemoved( string inventoryId )
-void ReceiveVendorCatalog( string vendorId, string vendorName, string catalogJson )
+void ReceiveVendorCatalog( string vendorId, string vendorName, List<VendorCatalogEntry> catalog )
 void ReceiveVendorResult( bool success, string message )
 [Rpc.Host] void RequestMoveItem( string inventoryId, string itemId, int newX, int newY )
 [Rpc.Host] void RequestTransferItem( string sourceInvId, string itemId, string targetInvId, int x, int y )
@@ -119,9 +119,9 @@ void ReceiveVendorResult( bool success, string message )
 | `CurrentVendorCatalog` | The most recently received vendor catalog (client-side). |
 | `CurrentVendorId` | The vendor ID for the currently open vendor (client-side). |
 | `CurrentVendorName` | The vendor name for the currently open vendor (client-side). |
-| `ReceiveInventorySnapshot` | Server sends an inventory snapshot to filtered receivers. |
+| `ReceiveInventorySnapshot` | Server sends an inventory snapshot to filtered receivers. InventorySnapshot is passed as a typed parameter — no JSON serialization in the RPC path. |
 | `ReceiveInventoryRemoved` | Server notifies clients that an inventory is no longer available. |
-| `ReceiveVendorCatalog` | Server sends a vendor catalog to the client. |
+| `ReceiveVendorCatalog` | Server sends a vendor catalog to the client. Catalog is passed as a typed List — no JSON serialization in the RPC path. |
 | `ReceiveVendorResult` | Server sends a vendor operation result to the client. |
 | `RequestMoveItem` | Client requests to move an item within an inventory. |
 | `RequestTransferItem` | Client requests to transfer an item between inventories. |
@@ -130,11 +130,12 @@ void ReceiveVendorResult( bool success, string message )
 | `RequestBuyItem` | Client requests to buy an item from a vendor. |
 | `RequestSellItem` | Client requests to sell an item to a vendor. |
 
-### InventoryManager (static)
+### InventoryManager (sealed) : GameObjectSystem<InventoryManager>
 
-Manages inventory lifecycle: creation, restoration, persistence, and dirty tracking.
+Manages inventory lifecycle: creation, restoration, persistence, and dirty tracking. Converted from a static class to a GameObjectSystem so that per-scene mutable state (_inventories, _dirtyInventories) is scoped to the scene and cleared on scene reload. All public methods remain static via facades — callers need no changes.
 
 ```csharp
+override void Dispose()
 static IReadOnlyDictionary<string, HexInventory> Inventories
 static HexInventory Create( int width, int height, string ownerId, string type )
 static HexInventory CreateDefault( string ownerId, string type )
@@ -147,13 +148,14 @@ static void Unload( string inventoryId )
 
 | Member | Description |
 |--------|-------------|
+| `Dispose` |  |
 | `Inventories` | All active inventories. |
 | `Create` | Create a new inventory and persist it. |
 | `CreateDefault` | Create an inventory using the default config dimensions. |
 | `Get` | Get an inventory by ID. Loads from database if not in memory. |
 | `LoadForCharacter` | Load all inventories for a character. |
 | `Delete` | Delete an inventory and all its items. |
-| `SaveAll` | Save all dirty inventories and their items. |
+| `SaveAll` | Save all active inventories and their items. |
 | `Unload` | Unload an inventory from memory (e.g. when a character disconnects). Saves first. |
 
 ### IHexInventoryEvent (interface) : ISceneEvent<IHexInventoryEvent>

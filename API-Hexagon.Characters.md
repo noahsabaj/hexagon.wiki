@@ -24,11 +24,12 @@ event Action<bool, string
 | `RequestCreateCharacter` | Client requests to create a new character from JSON data. |
 | `RequestDeleteCharacter` | Client requests to delete a character. |
 
-### CharacterManager (static)
+### CharacterManager (sealed) : GameObjectSystem<CharacterManager>
 
-Manages character CRUD operations and CharVar metadata discovery. Initialized by HexagonSystem on startup. Auto-save is handled by <see cref="Persistence.AutoSaveSystem"/>.
+Manages character CRUD operations and CharVar metadata discovery. Converted from a static class to a GameObjectSystem so that per-scene mutable state (_characterLists, _activeCharacters) is scoped to the scene and cleared on scene reload. CharVar metadata (_charVars, _characterDataType) is discovered once and held for the scene's lifetime. All public methods remain static via facades — callers need no changes. Auto-save is handled by <see cref="Persistence.AutoSaveSystem"/>.
 
 ```csharp
+override void Dispose()
 static IReadOnlyDictionary<string, CharVarInfo> CharVars
 static CharVarInfo GetCharVarInfo( string name )
 static IEnumerable<CharVarInfo> GetPublicCharVars()
@@ -47,6 +48,7 @@ static HexCharacterData CreateDefaultData()
 
 | Member | Description |
 |--------|-------------|
+| `Dispose` |  |
 | `CharVars` | All discovered CharVar metadata. |
 | `GetCharVarInfo` | Get CharVar metadata by property name. |
 | `GetPublicCharVars` | Get all CharVars that are public (not Local, not NoNetworking). |
@@ -300,14 +302,16 @@ static string FormatForListener( HexPlayerComponent observer, HexPlayerComponent
 
 ### RecognitionPlayerComponent (sealed) : Component
 
-Client-side character recognition state. Satellite component on the player GameObject alongside HexPlayerComponent.
+Client-side character recognition state. Satellite component on the player GameObject alongside HexPlayerComponent. Uses a [Sync] NetList for delta-compressed networking — no JSON, no RPC needed.
 
 ```csharp
+[Sync] NetList<string> RecognizedIds { get; set; }
 bool DoesRecognizeLocal( HexPlayerComponent target )
 ```
 
 | Member | Description |
 |--------|-------------|
+| `RecognizedIds` | Synced list of recognized character IDs. Server writes directly; client reads directly. NetList sends only deltas, so no full resync on each change. |
 | `DoesRecognizeLocal` | Client-side: check if this player recognizes a target player. |
 
 ### IHexCharacterEvent (interface) : ISceneEvent<IHexCharacterEvent>

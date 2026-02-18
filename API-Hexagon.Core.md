@@ -96,8 +96,28 @@ string Description { get; set; }
 string Author { get; set; }
 string Version { get; set; }
 int Priority { get; set; }
+string PackageId { get; set; }
 TypeDescription Type { get; set; }
 IHexPlugin Instance { get; set; }
+```
+
+| Member | Description |
+|--------|-------------|
+| `Name` |  |
+| `Description` |  |
+| `Author` |  |
+| `Version` |  |
+| `Priority` |  |
+| `PackageId` | The package/addon ID this plugin comes from, if determinable from assembly metadata. |
+| `Type` |  |
+| `Instance` |  |
+
+### PluginSystem (sealed) : GameObjectSystem<PluginSystem>
+
+GameObjectSystem wrapper that gives PluginManager proper scene lifecycle. Initialization (PluginManager.Initialize) is still called explicitly by HexagonSystem at the correct point in the init order (after DatabaseManager, HexConfig, and CharacterManager are ready). This system handles shutdown only — ensuring plugins are cleanly unloaded when the scene ends, even if HexagonSystem.Dispose is not called.
+
+```csharp
+override void Dispose()
 ```
 
 ### PressableHelper (static)

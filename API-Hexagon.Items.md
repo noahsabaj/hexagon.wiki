@@ -62,7 +62,7 @@ virtual void OnRemoved( ItemInstance item )
 | `OnCanUse` | Permission check: can this player use this item? |
 | `OnEquip` | Called when this item is equipped by a player. |
 | `OnUnequip` | Called when this item is unequipped. |
-| `OnDrop` | Called when this item is dropped into the world. |
+| `OnDrop` | Called when this item is dropped into the world. Default behavior: spawns a networked WorldItem at the player's feet if WorldModel is set. Override to suppress the world spawn or add custom drop effects. |
 | `OnPickup` | Called when this item is picked up from the world. |
 | `OnTransferred` | Called when this item is transferred between inventories. |
 | `OnInstanced` | Called when a new instance of this item is created. |
@@ -137,6 +137,40 @@ static List<string> GetCategories()
 | `LoadInstancesForCharacter` | Load all item instances for a specific character from the database. |
 | `GetDefinitionsByCategory` | Get all definitions in a specific category. |
 | `GetCategories` | Get all item categories. |
+
+### WorldItemComponent (sealed) : Component
+
+Networked component for a dropped item in the world. Spawned by WorldItemManager.SpawnWorldItem when a player drops an item from their inventory. All connected clients can see dropped items because this lives on a networked GameObject. Clients call RequestPickup() [Rpc.Host] to pick up the item; the server validates and transfers.
+
+```csharp
+[Sync] string ItemInstanceId { get; set; }
+[Sync] string DefinitionId { get; set; }
+[Sync] string DisplayName { get; set; }
+[Rpc.Host] void RequestPickup()
+```
+
+| Member | Description |
+|--------|-------------|
+| `ItemInstanceId` | The ItemInstance ID this world item represents. |
+| `DefinitionId` | The ItemDefinition unique ID. Used client-side to apply the correct world model. |
+| `DisplayName` | Display name shown in any client-side interaction prompts. |
+| `RequestPickup` | Client calls this to request picking up the item. Server validates ownership, inventory space, and then transfers the item. |
+
+### WorldItemManager (static)
+
+Manages networked world item GameObjects — items that have been dropped from inventories and exist as visible, interactable objects in the scene. Spawning creates a networked GameObject visible to all connected clients. Despawning destroys it for everyone.
+
+```csharp
+static GameObject SpawnWorldItem( ItemInstance item, Vector3 position, Vector3 velocity )
+static void DespawnWorldItem( string itemInstanceId )
+static void ClearAll()
+```
+
+| Member | Description |
+|--------|-------------|
+| `SpawnWorldItem` | Spawn a dropped item as a networked world GameObject. Must be called server-side. All clients will automatically see the result. |
+| `DespawnWorldItem` | Destroy a world item GameObject by ItemInstance ID. Must be called server-side. Destruction replicates to all clients. |
+| `ClearAll` | Destroy all tracked world items. Called on scene shutdown. |
 
 ### IHexItemEvent (interface) : ISceneEvent<IHexItemEvent>
 

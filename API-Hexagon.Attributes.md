@@ -64,15 +64,29 @@ static void InitializeCharacter( HexCharacter character )
 | `RegisterDefinition` | Register an attribute definition (called by AttributeDefinition.PostLoad). |
 | `GetDefinition` | Get an attribute definition by ID. |
 | `GetAllDefinitions` | Get all registered attribute definitions. |
-| `GetAttribute` | Get the effective attribute value for a character (base + boosts, clamped). |
+| `GetAttribute` | Get the effective attribute value for a character (base + boosts, clamped). Logs a warning if the attribute ID is not registered (helps catch typos). |
 | `GetBaseAttribute` | Get the base attribute value (without boosts). |
-| `SetAttribute` | Set the base attribute value. Fires IAttributeChangedListener. |
+| `SetAttribute` | Set the base attribute value. Fires IAttributeChangedListener. Logs a warning if the attribute ID is not registered (helps catch typos). |
 | `AddAttribute` | Add to the base attribute value. |
 | `AddBoost` | Add a boost to a character's attribute. |
 | `RemoveBoost` | Remove a specific boost by ID. |
 | `ClearBoosts` | Remove all boosts for a specific attribute. |
 | `GetBoosts` | Get all active (non-expired) boosts for a character. |
 | `InitializeCharacter` | Initialize all registered attributes on a character with their start values. Call this when a character is first created. |
+
+### AttributeSet (sealed)
+
+Typed accessor for a character's attributes. Provides indexer syntax as a convenience wrapper over AttributeManager, with no behavior change. Usage: character.Attributes["hunger"]          // get character.Attributes["hunger"] = 50f    // set (fires OnAttributeChanged) character.Attributes.Get("hunger")      // explicit get character.Attributes.Set("hunger", 50f) // explicit set
+
+```csharp
+float Get( string id )
+void Set( string id, float value )
+```
+
+| Member | Description |
+|--------|-------------|
+| `Get` | Get the effective attribute value (base + boosts, clamped to definition range). |
+| `Set` | Set the base attribute value. Fires IHexAttributeEvent.OnAttributeChanged. |
 
 ### IHexAttributeEvent (interface) : ISceneEvent<IHexAttributeEvent>
 
