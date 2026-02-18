@@ -40,9 +40,9 @@ Defines an attribute type (e.g. Hunger, Stamina, Health). Create .attrib asset f
 | `MaxValue` | Maximum value this attribute can reach. |
 | `StartValue` | Starting value for new characters. |
 
-### AttributeManager (static)
+### AttributeManager (sealed) : GameObjectSystem<AttributeManager>
 
-Manages attribute definitions and per-character attribute values + boosts. Base values stored in character data as "hex_attr_{id}". Boosts stored as "hex_boosts" JSON list.
+Manages attribute definitions and per-character attribute values + boosts. Base values stored in HexCharacterData.AttributeValues keyed by attribute ID. Boosts stored in HexCharacterData.Boosts as a typed list (no JSON double-serialization).
 
 ```csharp
 static void RegisterDefinition( AttributeDefinition definition )
@@ -71,7 +71,7 @@ static void InitializeCharacter( HexCharacter character )
 | `AddBoost` | Add a boost to a character's attribute. |
 | `RemoveBoost` | Remove a specific boost by ID. |
 | `ClearBoosts` | Remove all boosts for a specific attribute. |
-| `GetBoosts` | Get all active (non-expired) boosts for a character. |
+| `GetBoosts` | Get the boosts list for a character. The returned list is the live reference — mutating it does not automatically mark dirty; call MarkDirty("Boosts") after. |
 | `InitializeCharacter` | Initialize all registered attributes on a character with their start values. Call this when a character is first created. |
 
 ### AttributeSet (sealed)

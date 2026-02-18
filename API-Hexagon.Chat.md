@@ -140,7 +140,7 @@ bool CanSay( HexPlayerComponent speaker, string message )
 string Format( HexPlayerComponent speaker, string message )
 ```
 
-### ChatManager (static)
+### ChatManager (sealed) : GameObjectSystem<ChatManager>
 
 Central chat routing system. Registers chat classes, parses prefixes, routes messages to the correct chat class, and delegates to CommandManager for non-chat / prefixed input.
 

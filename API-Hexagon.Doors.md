@@ -78,17 +78,19 @@ bool HasOwner
 | `MaxLockHealth` | Maximum lock health. -1 = use config default. |
 | `HasOwner` | Whether this door has any owner. |
 
-### DoorManager (static)
+### DoorManager (sealed) : GameObjectSystem<DoorManager>
 
 Manages door registration and lookup. DoorComponents register/unregister themselves on enable/disable. Persistence is handled directly by each DoorComponent via DatabaseManager.
 
 ```csharp
+override void Dispose()
 static DoorComponent GetDoor( string doorId )
 static IReadOnlyDictionary<string, DoorComponent> GetAllDoors()
 ```
 
 | Member | Description |
 |--------|-------------|
+| `Dispose` |  |
 | `GetDoor` | Get a door component by its ID. |
 | `GetAllDoors` | Get all registered doors. |
 

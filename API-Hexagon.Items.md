@@ -33,7 +33,7 @@ string Description { get; set; }
 [Property] int MaxStack { get; set; }
 [Property] bool CanDrop { get; set; }
 [Property] int Order { get; set; }
-virtual Dictionary<string, ItemAction> GetActions()
+virtual List<ItemAction> GetActions()
 virtual bool OnUse( HexPlayerComponent player, ItemInstance item )
 virtual bool OnCanUse( HexPlayerComponent player, ItemInstance item )
 virtual void OnEquip( HexPlayerComponent player, ItemInstance item )
@@ -106,7 +106,7 @@ void Save()
 | `MarkDirty` | Mark this item as having unsaved changes. |
 | `Save` | Save this item instance to the database. |
 
-### ItemManager (static)
+### ItemManager (sealed) : GameObjectSystem<ItemManager>
 
 Manages item definitions and active item instances. Definitions auto-register when .item GameResource assets load. Instances are created/loaded from the database.
 
@@ -122,6 +122,7 @@ static void SaveAll()
 static List<ItemInstance> LoadInstancesForCharacter( string characterId )
 static List<ItemDefinition> GetDefinitionsByCategory( string category )
 static List<string> GetCategories()
+override void Dispose()
 ```
 
 | Member | Description |
@@ -137,6 +138,7 @@ static List<string> GetCategories()
 | `LoadInstancesForCharacter` | Load all item instances for a specific character from the database. |
 | `GetDefinitionsByCategory` | Get all definitions in a specific category. |
 | `GetCategories` | Get all item categories. |
+| `Dispose` |  |
 
 ### WorldItemComponent (sealed) : Component
 
@@ -144,7 +146,7 @@ Networked component for a dropped item in the world. Spawned by WorldItemManager
 
 ```csharp
 [Sync] string ItemInstanceId { get; set; }
-[Sync] string DefinitionId { get; set; }
+string DefinitionId { get; set; }
 [Sync] string DisplayName { get; set; }
 [Rpc.Host] void RequestPickup()
 ```
@@ -152,25 +154,25 @@ Networked component for a dropped item in the world. Spawned by WorldItemManager
 | Member | Description |
 |--------|-------------|
 | `ItemInstanceId` | The ItemInstance ID this world item represents. |
-| `DefinitionId` | The ItemDefinition unique ID. Used client-side to apply the correct world model. |
+| `DefinitionId` | The ItemDefinition unique ID. Used client-side to apply the correct world model. Fires ApplyModel() whenever the value is received or changes — no per-frame polling needed. |
 | `DisplayName` | Display name shown in any client-side interaction prompts. |
 | `RequestPickup` | Client calls this to request picking up the item. Server validates ownership, inventory space, and then transfers the item. |
 
-### WorldItemManager (static)
+### WorldItemManager (sealed) : GameObjectSystem<WorldItemManager>
 
 Manages networked world item GameObjects — items that have been dropped from inventories and exist as visible, interactable objects in the scene. Spawning creates a networked GameObject visible to all connected clients. Despawning destroys it for everyone.
 
 ```csharp
 static GameObject SpawnWorldItem( ItemInstance item, Vector3 position, Vector3 velocity )
 static void DespawnWorldItem( string itemInstanceId )
-static void ClearAll()
+override void Dispose()
 ```
 
 | Member | Description |
 |--------|-------------|
 | `SpawnWorldItem` | Spawn a dropped item as a networked world GameObject. Must be called server-side. All clients will automatically see the result. |
 | `DespawnWorldItem` | Destroy a world item GameObject by ItemInstance ID. Must be called server-side. Destruction replicates to all clients. |
-| `ClearAll` | Destroy all tracked world items. Called on scene shutdown. |
+| `Dispose` |  |
 
 ### IHexItemEvent (interface) : ISceneEvent<IHexItemEvent>
 

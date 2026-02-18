@@ -60,17 +60,19 @@ List<VendorItem> Items { get; set; }
 | `VendorName` | Display name of the vendor. |
 | `Items` | The items this vendor buys and sells. |
 
-### VendorManager (static)
+### VendorManager (sealed) : GameObjectSystem<VendorManager>
 
 Manages vendor registration, buy/sell operations, and lookup. VendorComponents register/unregister themselves on enable/disable. Persistence is handled directly by each VendorComponent via DatabaseManager.
 
 ```csharp
+override void Dispose()
 static VendorComponent GetVendor( string vendorId )
 static IReadOnlyDictionary<string, VendorComponent> GetAllVendors()
 ```
 
 | Member | Description |
 |--------|-------------|
+| `Dispose` |  |
 | `GetVendor` | Get a vendor component by its ID. |
 | `GetAllVendors` | Get all registered vendors. |
 

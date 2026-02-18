@@ -7,7 +7,7 @@ Base definition for ammo items. When used, loads ammo into a compatible weapon i
 ```csharp
 [Property] string AmmoType { get; set; }
 [Property] int AmmoAmount { get; set; }
-override Dictionary<string, ItemAction> GetActions()
+override List<ItemAction> GetActions()
 override bool OnUse( HexPlayerComponent player, ItemInstance item )
 ```
 
@@ -25,7 +25,7 @@ Base definition for bag/container items. When used, creates a nested inventory t
 ```csharp
 [Property] int BagWidth { get; set; }
 [Property] int BagHeight { get; set; }
-override Dictionary<string, ItemAction> GetActions()
+override List<ItemAction> GetActions()
 void OpenBag( HexPlayerComponent player, ItemInstance item )
 void CloseBag( HexPlayerComponent player, ItemInstance item )
 override void OnRemoved( ItemInstance item )
@@ -48,7 +48,7 @@ Base definition for consumable items (food, drinks, medical supplies, etc.). Whe
 [Property] float UseTime { get; set; }
 [Property] string UseSound { get; set; }
 [Property] string ConsumeVerb { get; set; }
-override Dictionary<string, ItemAction> GetActions()
+override List<ItemAction> GetActions()
 override bool OnUse( HexPlayerComponent player, ItemInstance item )
 virtual bool OnConsume( HexPlayerComponent player, ItemInstance item )
 ```
@@ -68,7 +68,7 @@ Base definition for physical currency items. When picked up or used, adds to the
 
 ```csharp
 [Property] int DefaultAmount { get; set; }
-override Dictionary<string, ItemAction> GetActions()
+override List<ItemAction> GetActions()
 int GetAmount( ItemInstance item )
 void SetAmount( ItemInstance item, int amount )
 override bool OnUse( HexPlayerComponent player, ItemInstance item )
@@ -94,7 +94,7 @@ Base definition for outfit/clothing items. When equipped, changes the player's m
 [Property] Model OutfitModel { get; set; }
 [Property] Dictionary<string, int> Bodygroups { get; set; }
 [Property] string Slot { get; set; }
-override Dictionary<string, ItemAction> GetActions()
+override List<ItemAction> GetActions()
 override void OnEquip( HexPlayerComponent player, ItemInstance item )
 override void OnUnequip( HexPlayerComponent player, ItemInstance item )
 ```
@@ -119,7 +119,7 @@ Base definition for weapon items. Handles equip/unequip lifecycle and ammo track
 [Property] bool TwoHanded { get; set; }
 [Property] bool AlwaysRaised { get; set; }
 [Property] bool FireWhenLowered { get; set; }
-override Dictionary<string, ItemAction> GetActions()
+override List<ItemAction> GetActions()
 int GetClipAmmo( ItemInstance item )
 void SetClipAmmo( ItemInstance item, int amount )
 override void OnInstanced( ItemInstance item )

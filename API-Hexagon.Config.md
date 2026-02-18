@@ -2,9 +2,9 @@
 
 ### ConVarBridge (static)
 
-Manages the HexConfig ↔ ConVar integration. With the new HexConVars design, ConVar properties delegate directly to HexConfig: - ConVar getter  →  HexConfig.Get(key) - ConVar setter  →  HexConfig.Set(key, value) This means console commands ("hex_walk_speed 300") automatically update HexConfig, and code that reads HexConfig.Get("gameplay.walkSpeed") sees the latest value. The bridge subscribes to HexConfig.OnChanged for diagnostics and any future integrations that need to react to all config changes in one place.
+Lifecycle stub for the HexConfig ↔ ConVar integration. HexConVars properties delegate directly to HexConfig (getter reads, setter writes), so console commands ("hex_walk_speed 300") automatically update HexConfig and all code reading HexConfig.Get sees the latest value. No event subscription needed.
 
-### HexConfig (static)
+### HexConfig (sealed) : GameObjectSystem<HexConfig>
 
 Server-side configuration system. Admin-controlled settings that are persisted and synced to all connected clients. Usage: HexConfig.Add("walkSpeed", 200f, "Default walk speed"); HexConfig.Add("maxCharacters", 5, "Max characters per player"); var speed = HexConfig.Get&lt;float&gt;("walkSpeed"); HexConfig.Set("walkSpeed", 150f);
 
@@ -17,6 +17,7 @@ static void Set( string key, object value )
 static void Reset( string key )
 static void Save()
 static void Load()
+override void Dispose()
 ```
 
 | Member | Description |
@@ -29,6 +30,7 @@ static void Load()
 | `Reset` | Reset a config value back to its default. |
 | `Save` | Save all config overrides to disk. |
 | `Load` | Load config overrides from disk. |
+| `Dispose` |  |
 
 ### ConfigEntry
 
@@ -45,6 +47,6 @@ Action<object, object> OnChange { get; set; }
 
 ### HexConVars (static)
 
-ConVar declarations for Hexagon framework configuration values. Each ConVar setter calls HexConfig.Set() so console changes (e.g. "hex_walk_speed 300") immediately update the framework configuration. HexConfig.OnChanged then pushes the value back to the ConVar property via ConVarBridge — a re-entry guard prevents loops. The primary API for reading config remains HexConfig.Get() — ConVars are a bridge, not a replacement. Plugin configs (hl2rp.*) still use HexConfig.Add() and .Get().
+ConVar declarations for Hexagon framework configuration values. Each ConVar getter reads from HexConfig (which holds the registered default from DefaultConfigs plus any saved overrides). Each setter writes back to HexConfig so console changes (e.g. "hex_walk_speed 300") immediately update the framework config. DefaultConfigs.Register() is the single source of truth for default values. No fallback literals are duplicated here — the registered defaults always win.
 
 ---

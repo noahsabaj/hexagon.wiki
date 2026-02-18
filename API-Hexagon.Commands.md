@@ -58,7 +58,7 @@ bool Has( string name )
 | `Set` | Set a parsed argument value. |
 | `Has` | Check if an argument was provided. |
 
-### CommandManager (static)
+### CommandManager (sealed) : GameObjectSystem<CommandManager>
 
 Manages command registration, parsing, permission checking, and execution. Commands are invoked when a player types /{name} in chat and it doesn't match a chat class prefix.
 

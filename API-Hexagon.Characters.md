@@ -6,8 +6,6 @@ Handles character CRUD RPCs (list, create, load, delete). Satellite component on
 
 ```csharp
 List<CharacterListEntry> ClientCharacterList { get; set; }
-event Action OnCharacterListReceived
-event Action<bool, string
 [Rpc.Host] void RequestCharacterList()
 [Rpc.Host] void RequestLoadCharacter( string characterId )
 [Rpc.Host] void RequestCreateCharacter( string json )
@@ -17,8 +15,6 @@ event Action<bool, string
 | Member | Description |
 |--------|-------------|
 | `ClientCharacterList` | Client-side character list received from the server. |
-| `OnCharacterListReceived` | Fired on the client when the character list is received from the server. |
-| `string` | Fired on the client when a character creation result is received. |
 | `RequestCharacterList` | Client requests their character list from the server. |
 | `RequestLoadCharacter` | Client requests to load a specific character. |
 | `RequestCreateCharacter` | Client requests to create a new character from JSON data. |
@@ -64,6 +60,10 @@ static HexCharacterData CreateDefaultData()
 | `SaveAll` | Save all active characters that have dirty data. |
 | `CreateDefaultData` | Create an instance of the schema's character data type with defaults applied. |
 
+### CharSyncTarget (enum)
+
+Which HexPlayerComponent [Sync] property this CharVar should feed. Decouples the property name on HexCharacterData from the network sync target — the schema dev's property can be named anything; the SyncTarget declaration is the compile-time mapping.
+
 ### CharVarAttribute : Attribute
 
 Marks a property on a HexCharacterData subclass as a character variable. The framework handles persistence, networking, and validation automatically. Usage: [CharVar(Default = "John Doe")] public string Name { get; set; } [CharVar(Local = true)] public int Money { get; set; }  // Owner-only [CharVar(NoNetworking = true)] public Dictionary&lt;string, object&gt; ServerData { get; set; }
@@ -77,6 +77,7 @@ int MaxLength { get; set; }
 bool ReadOnly { get; set; }
 int Order { get; set; }
 bool ShowInCreation { get; set; }
+CharSyncTarget SyncTarget { get; set; }
 ```
 
 | Member | Description |
@@ -89,6 +90,7 @@ bool ShowInCreation { get; set; }
 | `ReadOnly` | If true, this variable cannot be modified after character creation. |
 | `Order` | Display order in character creation UI. Lower numbers appear first. |
 | `ShowInCreation` | If true, this variable is shown in character creation UI. |
+| `SyncTarget` | Which HexPlayerComponent [Sync] property this variable feeds. Only applies to public (non-Local, non-NoNetworking) CharVars. Defaults to None (not mapped to a sync slot). |
 
 ### HexCharacter
 
@@ -102,10 +104,10 @@ string Id
 ulong SteamId
 string Faction
 string Class
-bool HasFlag( char flag )
+bool HasFlag( string flag )
 bool HasFlags( string flags )
-void GiveFlag( char flag )
-void TakeFlag( char flag )
+void GiveFlag( string flag )
+void TakeFlag( string flag )
 T GetData<T>( string key, T defaultValue )
 void SetData( string key, object value )
 T GetVar<T>( string name, T defaultValue )
@@ -130,10 +132,10 @@ IReadOnlySet<string> GetDirtyFields()
 | `SteamId` |  |
 | `Faction` |  |
 | `Class` |  |
-| `HasFlag` | Check if this character has a specific flag. |
-| `HasFlags` | Check if this character has all specified flags. |
-| `GiveFlag` | Grant a flag to this character. |
-| `TakeFlag` | Remove a flag from this character. |
+| `HasFlag` | Check if this character has a specific permission flag. |
+| `HasFlags` | Check if this character has all flags represented by each character in the string (e.g. HasFlags("as") checks for both "a" and "s"). |
+| `GiveFlag` | Grant a permission flag to this character. |
+| `TakeFlag` | Remove a permission flag from this character. |
 | `GetData` | Get a value from the character's generic data store. |
 | `SetData` | Set a value in the character's generic data store. |
 | `GetVar` | Get a character variable value by name using reflection. Prefer using the typed property on your HexCharacterData subclass directly. |
@@ -150,7 +152,7 @@ IReadOnlySet<string> GetDirtyFields()
 
 ### HexCharacterData (abstract)
 
-Base class for character data. Schema devs extend this with [CharVar] properties to define their character fields. Usage: public class MyCharacter : HexCharacterData { [CharVar(Default = "John Doe", MinLength = 3, MaxLength = 64, Order = 1)] public string Name { get; set; } [CharVar(Default = "A mysterious stranger.", MinLength = 16, MaxLength = 512, Order = 2)] public string Description { get; set; } [CharVar(Order = 3)] public string Model { get; set; } [CharVar(Local = true)] public int Money { get; set; } } The framework auto-discovers the concrete subclass at startup and uses it for all character creation, persistence, and networking.
+Base class for character data. Schema devs extend this with [CharVar] properties to define their character fields. Usage: public class MyCharacter : HexCharacterData { [CharVar(Default = "John Doe", MinLength = 3, MaxLength = 64, Order = 1, SyncTarget = CharSyncTarget.CharacterName)] public string Name { get; set; } [CharVar(Default = "A mysterious stranger.", MinLength = 16, MaxLength = 512, Order = 2, SyncTarget = CharSyncTarget.CharacterDescription)] public string Description { get; set; } [CharVar(Order = 3, SyncTarget = CharSyncTarget.CharacterModel)] public string Model { get; set; } [CharVar(Local = true)] public int Money { get; set; } } The framework auto-discovers the concrete subclass at startup and uses it for all character creation, persistence, and networking.
 
 ```csharp
 string Id { get; set; }
@@ -158,7 +160,9 @@ ulong SteamId { get; set; }
 int Slot { get; set; }
 string Faction { get; set; }
 string Class { get; set; }
-string Flags { get; set; }
+HashSet<string> Flags { get; set; }
+HashSet<string> RecognizedIds { get; set; }
+Dictionary<string, float> AttributeValues { get; set; }
 Dictionary<string, object> Data { get; set; }
 DateTime CreatedAt { get; set; }
 DateTime LastPlayedAt { get; set; }
@@ -173,8 +177,10 @@ DateTime? BanExpiry { get; set; }
 | `Slot` | Character slot index (0-based) for this player. |
 | `Faction` | The faction this character belongs to (references FactionDefinition name). |
 | `Class` | The class within the faction (references ClassDefinition name). Empty if no class. |
-| `Flags` | Character flags (permission characters, e.g. "pet" for physgun/entities/tools). |
-| `Data` | Generic data store for plugin/schema-specific persistent data. |
+| `Flags` | Permission flags assigned to this character (e.g. "a" = admin, "s" = superadmin). |
+| `RecognizedIds` | Character IDs this character has been introduced to and can recognize by name. |
+| `AttributeValues` | Base attribute values keyed by attribute ID. |
+| `Data` | Generic data store for plugin/schema-specific persistent data that doesn't fit into typed CharVar properties. |
 | `CreatedAt` | When this character was created. |
 | `LastPlayedAt` | When this character was last played. |
 | `IsBanned` | Whether this character is currently banned. |
@@ -182,7 +188,7 @@ DateTime? BanExpiry { get; set; }
 
 ### CharVarInfo
 
-Metadata about a character variable, discovered via s&box TypeLibrary at startup.
+Metadata about a character variable, discovered via sbox TypeLibrary at startup.
 
 ```csharp
 string Name { get; set; }
@@ -276,7 +282,7 @@ Handles the introduce mechanic RPC. Satellite component on the player GameObject
 |--------|-------------|
 | `RequestIntroduce` | Client requests to introduce themselves. Level: 0=look-at, 1=whisper, 2=talk, 3=yell. |
 
-### RecognitionManager (static)
+### RecognitionManager (sealed) : GameObjectSystem<RecognitionManager>
 
 Manages the recognizable names system. Characters are "Unknown" to others until formally introduced. Recognition is one-way and persists across sessions. Factions with IsGloballyRecognized are always known (e.g., police uniforms).
 
@@ -325,6 +331,15 @@ void OnCharacterCreated( HexPlayerComponent player, HexCharacter character )
 bool CanCharacterCreate( HexPlayerComponent player, HexCharacterData data )
 bool CanRecognize( HexCharacter observer, HexCharacter target )
 void OnCharacterRecognized( HexPlayerComponent introducer, HexPlayerComponent recognizer )
+```
+
+### IHexCrudEvent (interface) : ISceneEvent<IHexCrudEvent>
+
+Character CRUD result events, dispatched on the client after server round-trips. Panels listen for these via ISceneEvent instead of subscribing to C# delegates on CharacterCrudComponent directly.
+
+```csharp
+void OnCharacterListReceived()
+void OnCharacterCreateResult( bool success, string message )
 ```
 
 ### IHexPlayerEvent (interface) : ISceneEvent<IHexPlayerEvent>

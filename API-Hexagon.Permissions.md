@@ -9,7 +9,7 @@ char Flag { get; set; }
 string Description { get; set; }
 ```
 
-### PermissionManager (static)
+### PermissionManager (sealed) : GameObjectSystem<PermissionManager>
 
 Manages permission flags and provides permission checks. Flags are single characters assigned to characters (e.g. 'a' = Admin, 's' = Super Admin). The 's' flag bypasses all permission checks.
 

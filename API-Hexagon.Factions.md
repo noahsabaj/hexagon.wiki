@@ -76,9 +76,9 @@ string Description { get; set; }
 | `StartingMoney` | Starting money for characters created in this faction. If -1, uses the global currency.startingAmount config. |
 | `IsGloballyRecognized` | If true, members of this faction are always recognized by everyone. Useful for factions with distinctive uniforms (e.g., police, military). |
 
-### FactionManager (static)
+### FactionManager (sealed) : GameObjectSystem<FactionManager>
 
-Manages faction and class definitions. Factions auto-register when their GameResource assets are loaded by s&box.
+Manages faction and class definitions. Factions auto-register when their GameResource assets are loaded by sbox.
 
 ```csharp
 static IReadOnlyDictionary<string, FactionDefinition> Factions

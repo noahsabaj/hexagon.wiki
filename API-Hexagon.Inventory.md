@@ -140,6 +140,7 @@ static IReadOnlyDictionary<string, HexInventory> Inventories
 static HexInventory Create( int width, int height, string ownerId, string type )
 static HexInventory CreateDefault( string ownerId, string type )
 static HexInventory Get( string inventoryId )
+static List<HexInventory> GetForCharacter( string characterId )
 static List<HexInventory> LoadForCharacter( string characterId )
 static void Delete( string inventoryId )
 static void SaveAll()
@@ -153,6 +154,7 @@ static void Unload( string inventoryId )
 | `Create` | Create a new inventory and persist it. |
 | `CreateDefault` | Create an inventory using the default config dimensions. |
 | `Get` | Get an inventory by ID. Loads from database if not in memory. |
+| `GetForCharacter` | Get already-loaded inventories for a character from the in-memory cache. Use this for active players whose inventories are guaranteed to be loaded. Use LoadForCharacter() only on first load or for offline characters. |
 | `LoadForCharacter` | Load all inventories for a character. |
 | `Delete` | Delete an inventory and all its items. |
 | `SaveAll` | Save all active inventories and their items. |

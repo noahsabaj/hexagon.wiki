@@ -4,13 +4,14 @@
 
 UI state machine states.
 
-### HexUIManager (sealed) : Component, IHexCharacterEvent
+### HexUIManager (sealed) : GameObjectSystem<HexUIManager>
 
-Central UI coordinator. Manages panel visibility, input dispatch, cursor state, and the UI state machine. Lives on the ScreenPanel GameObject. Schema devs can replace individual panels by disabling the defaults and adding their own IHexPanel implementations. HexUIManager discovers panels via Scene.GetAll&lt;IHexPanel&gt;().
+Central UI coordinator. Manages panel visibility, input dispatch, cursor state, and the UI state machine. Scene-level singleton (GameObjectSystem). Schema devs can replace individual panels by adding their own IHexPanel implementations anywhere in the scene. HexUIManager discovers all panels via Scene.GetAll and automatically disables framework defaults that share a PanelName.
 
 ```csharp
-static HexUIManager Instance { get; set; }
+static HexUIManager Instance
 UIState State { get; set; }
+override void Dispose()
 void SetState( UIState newState )
 IHexPanel FindPanel( string name )
 void OpenPanel( string name )
@@ -22,19 +23,20 @@ static HexPlayerComponent GetLocalPlayer()
 
 | Member | Description |
 |--------|-------------|
-| `Instance` |  |
+| `Instance` | Active HexUIManager instance. |
 | `State` | Current UI state. |
-| `SetState` | Transition to a new UI state. Hides/shows panels appropriate to that state. |
-| `FindPanel` | Find a panel by name. Schema panels take priority over framework defaults. |
+| `Dispose` |  |
+| `SetState` | Transition to a new UI state. Closes all open panels, then opens those appropriate for the new state. |
+| `FindPanel` | Find a panel by name. Schema panels (non-framework) take priority over defaults. |
 | `OpenPanel` | Open a panel by name. |
 | `ClosePanel` | Close a panel by name. |
 | `TogglePanel` | Toggle a panel open/closed by name. |
-| `CloseTopmostPanel` | Close the topmost open overlay panel. |
+| `CloseTopmostPanel` | Close the topmost open overlay panel (ESC behavior). |
 | `GetLocalPlayer` | Get the local player's HexPlayerComponent. |
 
 ### HexUISetup (static)
 
-Static helper that auto-creates the full Hexagon UI hierarchy if not already present. Creates a ScreenPanel root with HexUIManager and all 9 default panels.
+Static helper that auto-creates the Hexagon UI panel hierarchy if not already present. Creates a ScreenPanel root with a character event bridge and all 13 default panels, each on their own child GameObject. HexUIManager is a GameObjectSystem and is auto-created by the scene — this method only constructs the visual hierarchy (ScreenPanel + panel components).
 
 ```csharp
 static GameObject UIObject { get; set; }
@@ -43,8 +45,8 @@ static void EnsureUI( Scene scene )
 
 | Member | Description |
 |--------|-------------|
-| `UIObject` | The runtime-created UI GameObject containing all default panels. Used by HexUIManager to identify framework defaults vs schema overrides. |
-| `EnsureUI` | Ensure HexUIManager and all default panels exist in the scene. If a HexUIManager is already present, this is a no-op. |
+| `UIObject` | The runtime-created UI root GameObject. Any panel that is a descendant of this object is considered a framework default. Schema overrides live elsewhere. |
+| `EnsureUI` | Ensure the Hexagon UI panel hierarchy exists in the scene. If the hierarchy already exists (UIObject is set), this is a no-op. |
 
 ### IHexPanel (interface)
 

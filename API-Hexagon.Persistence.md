@@ -40,6 +40,8 @@ static List<T> LoadAll<T>( string collection )
 static List<T> Select<T>( string collection, Func<T, bool> predicate )
 static List<string> GetKeys( string collection )
 static string NewId()
+static void RegisterIndex<T>( string collection, string fieldName, Func<T, string> keySelector )
+static List<T> SelectByField<T>( string collection, string fieldName, string fieldValue )
 ```
 
 | Member | Description |
@@ -53,5 +55,7 @@ static string NewId()
 | `Select` | Load all documents from a collection that match a predicate. |
 | `GetKeys` | Get all document keys in a collection. |
 | `NewId` | Generate a unique ID for a new document. |
+| `RegisterIndex` | Register an in-memory index for fast field lookups on a collection. Must be called before any SelectByField() queries on this collection+field. The index is built lazily on first use and maintained on Save() / Delete(). |
+| `SelectByField` | Select documents whose indexed field equals fieldValue. Requires a prior RegisterIndex() call for this collection + fieldName. The index is built lazily on first query and kept current via Save() / Delete(). |
 
 ---

@@ -2,7 +2,7 @@
 
 ### DataHelper (static)
 
-Utility for typed access to Dictionary&lt;string, object&gt; stores with safe type conversion and fallback defaults.
+Utility for typed access to Dictionary&lt;string, object&gt; stores with safe type conversion and fallback defaults. Handles JsonElement values that arise from JSON round-trips (deserializing Dictionary&lt;string, object&gt; produces JsonElement for each value).
 
 ```csharp
 static T GetValue<T>( Dictionary<string, object> dict, string key, T defaultValue )
@@ -32,7 +32,7 @@ Core Hexagon framework system. Initializes all subsystems on scene startup and m
 
 ```csharp
 static bool IsInitialized { get; set; }
-readonly Dictionary<ulong, HexPlayerComponent> Players
+static IReadOnlyDictionary<ulong, HexPlayerComponent> Players
 static HexPlayerComponent GetPlayer( ulong steamId )
 static HexPlayerComponent GetPlayer( Connection connection )
 override void Dispose()
@@ -72,19 +72,21 @@ string Version { get; set; }
 int Priority { get; set; }
 ```
 
-### PluginManager (static)
+### PluginManager (sealed) : GameObjectSystem<PluginManager>
 
 Discovers and manages Hexagon plugins. Scans all loaded assemblies for classes marked with [HexPlugin] that implement IHexPlugin.
 
 ```csharp
 static IReadOnlyList<PluginEntry> Plugins
 static IHexPlugin Get( string name )
+override void Dispose()
 ```
 
 | Member | Description |
 |--------|-------------|
 | `Plugins` | All currently loaded plugins. |
 | `Get` | Get a loaded plugin by name. |
+| `Dispose` |  |
 
 ### PluginEntry
 
@@ -114,11 +116,7 @@ IHexPlugin Instance { get; set; }
 
 ### PluginSystem (sealed) : GameObjectSystem<PluginSystem>
 
-GameObjectSystem wrapper that gives PluginManager proper scene lifecycle. Initialization (PluginManager.Initialize) is still called explicitly by HexagonSystem at the correct point in the init order (after DatabaseManager, HexConfig, and CharacterManager are ready). This system handles shutdown only — ensuring plugins are cleanly unloaded when the scene ends, even if HexagonSystem.Dispose is not called.
-
-```csharp
-override void Dispose()
-```
+GameObjectSystem shell that gives PluginManager proper scene lifecycle. Initialization (PluginManager.Initialize) is still called explicitly by HexagonSystem at the correct point in the init order (after DatabaseManager, HexConfig, and CharacterManager are ready). Shutdown is handled by PluginManager.Dispose() directly, so this system requires no additional logic.
 
 ### PressableHelper (static)
 
