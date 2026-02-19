@@ -108,8 +108,6 @@ bool HasFlag( string flag )
 bool HasFlags( string flags )
 void GiveFlag( string flag )
 void TakeFlag( string flag )
-T GetData<T>( string key, T defaultValue )
-void SetData( string key, object value )
 T GetVar<T>( string name, T defaultValue )
 void SetVar( string name, object value )
 void SetFaction( string factionId )
@@ -136,8 +134,6 @@ IReadOnlySet<string> GetDirtyFields()
 | `HasFlags` | Check if this character has all flags represented by each character in the string (e.g. HasFlags("as") checks for both "a" and "s"). |
 | `GiveFlag` | Grant a permission flag to this character. |
 | `TakeFlag` | Remove a permission flag from this character. |
-| `GetData` | Get a value from the character's generic data store. |
-| `SetData` | Set a value in the character's generic data store. |
 | `GetVar` | Get a character variable value by name using reflection. Prefer using the typed property on your HexCharacterData subclass directly. |
 | `SetVar` | Set a character variable value by name using reflection. Prefer using the typed property on your HexCharacterData subclass directly, then calling MarkDirty(). |
 | `SetFaction` | Set this character's faction. |
@@ -163,7 +159,6 @@ string Class { get; set; }
 HashSet<string> Flags { get; set; }
 HashSet<string> RecognizedIds { get; set; }
 Dictionary<string, float> AttributeValues { get; set; }
-Dictionary<string, object> Data { get; set; }
 DateTime CreatedAt { get; set; }
 DateTime LastPlayedAt { get; set; }
 bool IsBanned { get; set; }
@@ -180,7 +175,6 @@ DateTime? BanExpiry { get; set; }
 | `Flags` | Permission flags assigned to this character (e.g. "a" = admin, "s" = superadmin). |
 | `RecognizedIds` | Character IDs this character has been introduced to and can recognize by name. |
 | `AttributeValues` | Base attribute values keyed by attribute ID. |
-| `Data` | Generic data store for plugin/schema-specific persistent data that doesn't fit into typed CharVar properties. |
 | `CreatedAt` | When this character was created. |
 | `LastPlayedAt` | When this character was last played. |
 | `IsBanned` | Whether this character is currently banned. |

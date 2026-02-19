@@ -1,17 +1,5 @@
 # Hexagon.Core
 
-### DataHelper (static)
-
-Utility for typed access to Dictionary&lt;string, object&gt; stores with safe type conversion and fallback defaults. Handles JsonElement values that arise from JSON round-trips (deserializing Dictionary&lt;string, object&gt; produces JsonElement for each value).
-
-```csharp
-static T GetValue<T>( Dictionary<string, object> dict, string key, T defaultValue )
-```
-
-| Member | Description |
-|--------|-------------|
-| `GetValue` | Get a typed value from a dictionary with safe type conversion. Returns defaultValue if the key is missing, the dict is null, or conversion fails. |
-
 ### HexagonConfigComponent (sealed) : Component
 
 Scene-placed configuration for the Hexagon framework. Place this on a GameObject in your scene to configure spawn and player settings. Read by <see cref="HexagonSystem"/> during initialization and player connection.

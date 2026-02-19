@@ -72,7 +72,6 @@ string Id { get; set; }
 string DefinitionId { get; set; }
 int X { get; set; }
 int Y { get; set; }
-Dictionary<string, object> Data { get; set; }
 ```
 
 ### VendorCatalogEntry

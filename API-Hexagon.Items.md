@@ -18,6 +18,10 @@ Func<HexPlayerComponent, ItemInstance, bool> OnCanRun { get; set; }
 | `OnRun` | Server-side callback when the action is executed. Return false to keep item, true to consume it. |
 | `OnCanRun` | Permission check - should this action be visible/available? |
 
+### ItemDataTrait (abstract)
+
+A strongly-typed data component that can be attached to an ItemInstance. Schema developers should subclass this to define stateful data for their items. Example: public class AmmoTrait : ItemDataTrait { public int Clip { get; set; } }
+
 ### ItemDefinition : GameResource
 
 Base class for item type definitions. Create .item asset files in the s&box editor for simple items, or subclass in C# for items with custom behavior. Schema devs can create items visually (set name, model, size in editor) or extend this class for weapons, bags, outfits, etc.
@@ -78,13 +82,13 @@ string DefinitionId { get; set; }
 string InventoryId { get; set; }
 int X { get; set; }
 int Y { get; set; }
-Dictionary<string, object> Data { get; set; }
+Dictionary<string, ItemDataTrait> Traits { get; set; }
 string CharacterId { get; set; }
 bool IsDirty { get; set; }
 ItemDefinition Definition
-T GetData<T>( string key, T defaultValue )
-void SetData( string key, object value )
-void RemoveData( string key )
+T GetTrait<T>()
+bool TryGetTrait<T>( out T trait )
+void RemoveTrait<T>()
 void MarkDirty()
 void Save()
 ```
@@ -96,13 +100,13 @@ void Save()
 | `InventoryId` | The inventory this item is currently in. 0 or empty = world/not in inventory. |
 | `X` | Grid X position within the inventory. |
 | `Y` | Grid Y position within the inventory. |
-| `Data` | Per-instance custom data (condition, ammo count, custom properties, etc.). |
+| `Traits` | Strongly-typed data traits attached to this item instance. |
 | `CharacterId` | The character ID that owns this item (for ownership tracking). |
 | `IsDirty` | Whether this item instance has unsaved changes. |
 | `Definition` | Get the ItemDefinition for this instance. |
-| `GetData` | Get a per-instance data value. |
-| `SetData` | Set a per-instance data value. Marks the item as dirty. |
-| `RemoveData` | Remove a per-instance data value. |
+| `GetTrait` | Retrieves a specific data trait, automatically creating and attaching it if missing. |
+| `TryGetTrait` | Checks if a trait exists without creating it. |
+| `RemoveTrait` | Remove a data trait. |
 | `MarkDirty` | Mark this item as having unsaved changes. |
 | `Save` | Save this item instance to the database. |
 
@@ -115,7 +119,7 @@ static IReadOnlyDictionary<string, ItemDefinition> Definitions
 static IReadOnlyDictionary<string, ItemInstance> Instances
 static void Register( ItemDefinition definition )
 static ItemDefinition GetDefinition( string uniqueId )
-static ItemInstance CreateInstance( string definitionId, string characterId, Dictionary<string, object> data )
+static ItemInstance CreateInstance( string definitionId, string characterId, Dictionary<string, ItemDataTrait> traits )
 static ItemInstance GetInstance( string instanceId )
 static void DestroyInstance( string instanceId )
 static void SaveAll()
@@ -139,6 +143,32 @@ override void Dispose()
 | `GetDefinitionsByCategory` | Get all definitions in a specific category. |
 | `GetCategories` | Get all item categories. |
 | `Dispose` |  |
+
+### WeaponTrait : ItemDataTrait
+
+```csharp
+int ClipAmmo { get; set; }
+```
+
+### OutfitTrait : ItemDataTrait
+
+```csharp
+bool Equipped { get; set; }
+string EquippedSlot { get; set; }
+string PreviousModel { get; set; }
+```
+
+### CurrencyTrait : ItemDataTrait
+
+```csharp
+int Amount { get; set; }
+```
+
+### BagTrait : ItemDataTrait
+
+```csharp
+string BagInventoryId { get; set; }
+```
 
 ### WorldItemComponent (sealed) : Component
 
