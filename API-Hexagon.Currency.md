@@ -5,6 +5,7 @@
 Manages character currency. Uses the "Money" CharVar on HexCharacterData for storage, which triggers existing dirty tracking and networking automatically.
 
 ```csharp
+static event Func<Characters.HexCharacter, int
 static string Format( int amount )
 static int GetMoney( HexCharacter character )
 static void GiveMoney( HexCharacter character, int amount, string reason )
@@ -15,6 +16,7 @@ static bool CanAfford( HexCharacter character, int amount )
 
 | Member | Description |
 |--------|-------------|
+| `int` |  |
 | `Format` | Format a money amount with the configured currency symbol (e.g. "$500"). |
 | `GetMoney` | Get a character's current money. |
 | `GiveMoney` | Give money to a character. Amount must be positive. |

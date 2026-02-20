@@ -8,7 +8,7 @@ Handles character CRUD RPCs (list, create, load, delete). Satellite component on
 List<CharacterListEntry> ClientCharacterList { get; set; }
 [Rpc.Host] void RequestCharacterList()
 [Rpc.Host] void RequestLoadCharacter( string characterId )
-[Rpc.Host] void RequestCreateCharacter( string json )
+[Rpc.Host] void RequestCreateCharacter( Dictionary<string, string> values )
 [Rpc.Host] void RequestDeleteCharacter( string characterId )
 ```
 
@@ -17,7 +17,7 @@ List<CharacterListEntry> ClientCharacterList { get; set; }
 | `ClientCharacterList` | Client-side character list received from the server. |
 | `RequestCharacterList` | Client requests their character list from the server. |
 | `RequestLoadCharacter` | Client requests to load a specific character. |
-| `RequestCreateCharacter` | Client requests to create a new character from JSON data. |
+| `RequestCreateCharacter` | Client requests to create a new character from provided data. |
 | `RequestDeleteCharacter` | Client requests to delete a character. |
 
 ### CharacterManager (sealed) : GameObjectSystem<CharacterManager>
@@ -25,6 +25,7 @@ List<CharacterListEntry> ClientCharacterList { get; set; }
 Manages character CRUD operations and CharVar metadata discovery. Converted from a static class to a GameObjectSystem so that per-scene mutable state (_characterLists, _activeCharacters) is scoped to the scene and cleared on scene reload. CharVar metadata (_charVars, _characterDataType) is discovered once and held for the scene's lifetime. All public methods remain static via facades — callers need no changes. Auto-save is handled by <see cref="Persistence.AutoSaveSystem"/>.
 
 ```csharp
+static event Func<HexPlayerComponent, HexCharacterData
 override void Dispose()
 static IReadOnlyDictionary<string, CharVarInfo> CharVars
 static CharVarInfo GetCharVarInfo( string name )
@@ -44,6 +45,7 @@ static HexCharacterData CreateDefaultData()
 
 | Member | Description |
 |--------|-------------|
+| `HexCharacterData` |  |
 | `Dispose` |  |
 | `CharVars` | All discovered CharVar metadata. |
 | `GetCharVarInfo` | Get CharVar metadata by property name. |
@@ -227,6 +229,7 @@ Core player component. Holds networked character identity data visible to all pl
 [Sync] bool IsDead { get; set; }
 HexCharacter Character { get; set; }
 Connection Connection { get; set; }
+HexCharacterData ClientPrivateData { get; set; }
 T GetPrivateVar<T>( string name, T defaultValue )
 ```
 
@@ -244,6 +247,7 @@ T GetPrivateVar<T>( string name, T defaultValue )
 | `IsDead` |  |
 | `Character` | The active character for this player. Only valid on the server. |
 | `Connection` | The network connection for this player. |
+| `ClientPrivateData` | The private data for this player's active character, sent directly from the server via RPC. Only populated on the owner client. |
 | `GetPrivateVar` | Client-side: get a private CharVar value that was synced from the server. |
 
 ### HexPlayerSetup (static)
@@ -281,6 +285,7 @@ Handles the introduce mechanic RPC. Satellite component on the player GameObject
 Manages the recognizable names system. Characters are "Unknown" to others until formally introduced. Recognition is one-way and persists across sessions. Factions with IsGloballyRecognized are always known (e.g., police uniforms).
 
 ```csharp
+static event Func<HexCharacter, HexCharacter
 static bool DoesRecognize( HexCharacter observer, HexCharacter target )
 static bool Recognize( HexCharacter observer, string targetCharacterId )
 static int IntroduceToRange( HexPlayerComponent player, float range )
@@ -292,6 +297,7 @@ static string FormatForListener( HexPlayerComponent observer, HexPlayerComponent
 
 | Member | Description |
 |--------|-------------|
+| `HexCharacter` |  |
 | `DoesRecognize` | Server-side: check if observer recognizes target. |
 | `Recognize` | Server-side: add target to observer's recognition list. Returns true if newly recognized, false if already known. |
 | `IntroduceToRange` | Server-side: introduce a character to all players within range. Returns the number of players who newly recognized the introducer. |

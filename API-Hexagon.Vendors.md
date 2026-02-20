@@ -65,6 +65,8 @@ List<VendorItem> Items { get; set; }
 Manages vendor registration, buy/sell operations, and lookup. VendorComponents register/unregister themselves on enable/disable. Persistence is handled directly by each VendorComponent via DatabaseManager.
 
 ```csharp
+static event Func<HexPlayerComponent, VendorComponent
+static event Func<HexPlayerComponent, VendorComponent
 override void Dispose()
 static VendorComponent GetVendor( string vendorId )
 static IReadOnlyDictionary<string, VendorComponent> GetAllVendors()
@@ -72,6 +74,8 @@ static IReadOnlyDictionary<string, VendorComponent> GetAllVendors()
 
 | Member | Description |
 |--------|-------------|
+| `VendorComponent` |  |
+| `VendorComponent` |  |
 | `Dispose` |  |
 | `GetVendor` | Get a vendor component by its ID. |
 | `GetAllVendors` | Get all registered vendors. |

@@ -117,11 +117,13 @@ static bool CanJoinClass( string classId )
 Manages class-based loadout distribution. When a character is created or loaded, the loadout system checks their class for configured items and grants them.
 
 ```csharp
+static event Func<HexPlayerComponent, Characters
 static void ApplyLoadout( HexPlayerComponent player, Characters.HexCharacter character )
 ```
 
 | Member | Description |
 |--------|-------------|
+| `Characters` |  |
 | `ApplyLoadout` | Apply the loadout for a character's class. Creates items and adds them to the character's main inventory. |
 
 ### IHexLoadoutEvent (interface) : ISceneEvent<IHexLoadoutEvent>

@@ -5,6 +5,8 @@
 A world-placed door that supports ownership, locking, access control, and breach mechanics. Interacted with via the USE key (IPressable). Locks can be damaged via IDamageable (shootlock) or the TryKick() API. Place on any GameObject in the scene. Set DoorId in the editor or let it auto-generate. Schema devs bind IsOpen to their door animation system. Authorization hierarchy: admin flag ("a") > character owner > faction member > access list
 
 ```csharp
+static event Func<HexPlayerComponent, DoorComponent
+static event Func<HexPlayerComponent, DoorComponent
 [Property] string DoorId { get; set; }
 [Property] string DoorName { get; set; }
 [Sync] bool IsLocked { get; set; }
@@ -30,6 +32,8 @@ void RemoveAccess( string characterId )
 
 | Member | Description |
 |--------|-------------|
+| `DoorComponent` |  |
+| `DoorComponent` |  |
 | `DoorId` | Unique identifier for this door. Auto-generated if empty on enable. |
 | `DoorName` | Display name shown in the tooltip. |
 | `IsLocked` | Whether the door is currently locked. Synced to all players. |

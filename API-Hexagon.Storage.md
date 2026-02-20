@@ -10,6 +10,7 @@ A world-placed storage container that players can interact with via USE key. Ite
 [Property] int Height { get; set; }
 [Property] string InventoryId { get; set; }
 HexInventory Inventory
+static event Func<HexPlayerComponent, StorageComponent
 bool CanPress( Component.IPressable.Event e )
 bool Press( Component.IPressable.Event e )
 void Release( Component.IPressable.Event e )
@@ -23,6 +24,7 @@ void Blur( Component.IPressable.Event e )
 | `Height` | Grid height of the storage inventory. |
 | `InventoryId` | Persisted inventory ID. Set automatically on first interaction. |
 | `Inventory` | The backing inventory for this container. |
+| `StorageComponent` |  |
 | `CanPress` |  |
 | `Press` |  |
 | `Release` |  |

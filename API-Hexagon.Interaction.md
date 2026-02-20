@@ -16,6 +16,7 @@ bool HasAction
 void SetAction( string text, float time, Action<HexPlayerComponent> callback )
 void DoStaredAction( GameObject target, string text, float time, Action<HexPlayerComponent> callback, Action onCancel, float maxDistance )
 void CancelAction()
+static event Func<HexPlayerComponent, string
 ```
 
 | Member | Description |
@@ -31,6 +32,7 @@ void CancelAction()
 | `SetAction` | Start a timed action with a progress bar. Any existing action is replaced. |
 | `DoStaredAction` | Start a stared action that cancels if the player looks away or moves too far. |
 | `CancelAction` | Cancel the current action. Fires the cancel callback if set. |
+| `string` |  |
 
 ### ActionBarManager (static)
 
@@ -73,6 +75,7 @@ event Action OnActionBarChanged
 Per-player component handling weapon raise/lower state. Weapons default to lowered (cannot fire). Hold R for configurable duration to toggle. When raised, there's a short delay before firing is allowed. Schema weapon code should check CanFire before allowing shots. Special weapons can set AlwaysRaised or FireWhenLowered on WeaponItemDef.
 
 ```csharp
+static event Func<HexPlayerComponent, bool
 [Sync] bool IsWeaponRaised { get; set; }
 bool CanFire { get; set; }
 [Rpc.Host] void RequestToggleRaise()
@@ -82,6 +85,7 @@ void ToggleRaised()
 
 | Member | Description |
 |--------|-------------|
+| `bool` |  |
 | `IsWeaponRaised` | Whether the weapon is currently raised. Synced to all players for animations. |
 | `CanFire` | Server-side: whether the player can fire right now. Only true when raised and the fire delay has elapsed. |
 | `RequestToggleRaise` | Server RPC: client requests to toggle weapon raise state. |

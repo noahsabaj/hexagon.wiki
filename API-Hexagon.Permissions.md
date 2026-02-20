@@ -18,6 +18,7 @@ static void RegisterFlag( char flag, string description )
 static FlagInfo GetFlagInfo( char flag )
 static IReadOnlyDictionary<char, FlagInfo> GetAllFlags()
 static bool HasPermission( HexPlayerComponent player, string requirement )
+static event Func<HexPlayerComponent, string
 ```
 
 | Member | Description |
@@ -26,6 +27,7 @@ static bool HasPermission( HexPlayerComponent player, string requirement )
 | `GetFlagInfo` | Get info about a registered flag. |
 | `GetAllFlags` | Get all registered flags. |
 | `HasPermission` | Check if a player has permission for a given requirement. If requirement is 1-2 characters and all are registered flags, checks character flags directly. Otherwise fires IPermissionCheckListener for schema-defined permissions. The 's' (Super Admin) flag bypasses all checks. |
+| `string` |  |
 
 ### IHexPermissionEvent (interface) : ISceneEvent<IHexPermissionEvent>
 

@@ -63,6 +63,7 @@ bool Has( string name )
 Manages command registration, parsing, permission checking, and execution. Commands are invoked when a player types /{name} in chat and it doesn't match a chat class prefix.
 
 ```csharp
+static event Func<HexPlayerComponent, HexCommand
 static void Register( HexCommand command )
 static HexCommand GetCommand( string name )
 static IReadOnlyDictionary<string, HexCommand> GetAllCommands()
@@ -71,6 +72,7 @@ static string Execute( HexPlayerComponent caller, string name, string rawArgs )
 
 | Member | Description |
 |--------|-------------|
+| `HexCommand` |  |
 | `Register` | Register a command. |
 | `GetCommand` | Get a command by name or alias. |
 | `GetAllCommands` | Get all registered commands. |

@@ -145,6 +145,7 @@ string Format( HexPlayerComponent speaker, string message )
 Central chat routing system. Registers chat classes, parses prefixes, routes messages to the correct chat class, and delegates to CommandManager for non-chat / prefixed input.
 
 ```csharp
+static event Func<HexPlayerComponent, IChatClass
 static void Register( IChatClass chatClass )
 static void RegisterAlias( string alias, string targetPrefix )
 static IChatClass GetChatClass( string prefix )
@@ -157,6 +158,7 @@ static void SendDirectMessage( HexPlayerComponent sender, Connection target, ICh
 
 | Member | Description |
 |--------|-------------|
+| `IChatClass` |  |
 | `Register` | Register a chat class. If prefix is empty, it becomes the default IC chat. |
 | `RegisterAlias` | Register an alias for a chat class prefix (e.g. "//" → "ooc"). |
 | `GetChatClass` | Get a registered chat class by prefix. |

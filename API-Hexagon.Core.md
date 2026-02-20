@@ -20,6 +20,7 @@ Core Hexagon framework system. Initializes all subsystems on scene startup and m
 
 ```csharp
 static bool IsInitialized { get; set; }
+static event Func<Connection, Vector3
 static IReadOnlyDictionary<ulong, HexPlayerComponent> Players
 static HexPlayerComponent GetPlayer( ulong steamId )
 static HexPlayerComponent GetPlayer( Connection connection )
@@ -29,6 +30,7 @@ override void Dispose()
 | Member | Description |
 |--------|-------------|
 | `IsInitialized` | Whether the framework has finished initialization. |
+| `Vector3` |  |
 | `Players` | All currently connected players keyed by Steam ID. |
 | `GetPlayer` | Get a player component by Steam ID. |
 | `GetPlayer` | Get a player component by Connection. |
@@ -113,20 +115,6 @@ Utility for IPressable implementations.
 ### RpcHelper (static)
 
 Utility for resolving the calling player in RPC handlers. Eliminates repeated caller validation boilerplate.
-
-### SceneEventExtensions (static)
-
-Extension methods providing CanAll and Reduce semantics on top of ISceneEvent. These patterns are not built into s&box but are essential for permission hooks and value-folding scenarios in the Hexagon framework.
-
-```csharp
-static bool CanAll<T>( Func<T, bool> check )
-static T Reduce<TListener, T>( T initial, Func<TListener, T, T> reducer )
-```
-
-| Member | Description |
-|--------|-------------|
-| `CanAll` | Permission-gate: fires a check on all listeners in the scene. All must return true for the action to proceed. If any listener returns false, the action is blocked. |
-| `Reduce` | Value-fold: passes a value through each listener in sequence, allowing each to modify it before passing to the next. |
 
 ### IHexFrameworkEvent (interface) : ISceneEvent<IHexFrameworkEvent>
 
